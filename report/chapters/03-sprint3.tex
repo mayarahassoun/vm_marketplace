@@ -1,0 +1,443 @@
+\chapter{Sprint 3 : Clusters k3s et Intégration de l'Autoguérison}
+\label{chap:sprint3}
+
+\section{Introduction}
+
+Le dernier sprint de développement étend la plateforme des machines virtuelles
+individuelles aux clusters Kubernetes. Il s'agit de concevoir un pipeline complet de
+provisionnement de clusters k3s multi-nœuds sur HCS, malgré la contrainte d'une seule
+adresse IP élastique par cluster, d'offrir un terminal SSH vers chaque nœud, et
+d'intégrer à la plateforme, en option, le contrôleur d'autoguérison développé par un
+collègue de l'équipe.
+
+% =============================================================================
+\section{Backlog du Sprint}
+% =============================================================================
+
+Le tableau~\ref{tab:sprint3_backlog} présente les histoires utilisateur retenues pour
+le Sprint~3, avec leur priorité et leur estimation en points d'histoire.
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 3}
+\label{tab:sprint3_backlog}
+\begin{tabularx}{\linewidth}{lXcc}
+\toprule
+\textbf{ID} & \textbf{Histoire utilisateur} & \textbf{Priorité} & \textbf{Estimation} \\
+\midrule
+US-12 & En tant qu'utilisateur, je veux configurer et payer un cluster k3s afin de déployer des applications conteneurisées & Haute & 8 \\
+US-13 & En tant qu'utilisateur, je veux que le cluster soit provisionné automatiquement sur HCS afin de ne pas l'installer moi-même & Haute & 13 \\
+US-14 & En tant qu'utilisateur, je veux suivre la progression du provisionnement du cluster afin de savoir quand il est prêt & Moyenne & 3 \\
+US-15 & En tant qu'utilisateur, je veux télécharger le kubeconfig afin d'utiliser \texttt{kubectl} depuis mon poste & Haute & 3 \\
+US-16 & En tant qu'utilisateur, je veux supprimer un cluster afin de libérer les ressources HCS & Haute & 5 \\
+US-17 & En tant qu'utilisateur, je veux ouvrir un terminal SSH vers les nœuds du cluster afin de les administrer & Moyenne & 8 \\
+US-18 & En tant qu'utilisateur, je veux activer en option l'autoguérison afin que mon cluster soit surveillé et réparé automatiquement & Moyenne & 5 \\
+\midrule
+\multicolumn{3}{r}{\textbf{Total}} & \textbf{45} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Analyse}
+% =============================================================================
+
+\subsection{Diagramme de Cas d'Utilisation Raffiné}
+
+La figure~\ref{fig:uc_sprint3} présente le diagramme de cas d'utilisation raffiné du
+Sprint~3. Le contrôleur d'autoguérison apparaît comme un acteur secondaire : il s'agit
+d'un système externe, déjà existant, avec lequel la plateforme interagit.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \draw[ucsys] (-3.4,4.0) rectangle (8.4,-4.8);
+  \node[font=\small\bfseries, anchor=north west] at (-3.3,3.95) {VM Marketplace --- Sprint 3};
+
+  % Acteurs
+  \ucactor{usr}{(-6,-0.9)}{Utilisateur\\authentifié}
+  \ucactor{str}{(10.6,1.4)}{Stripe}
+  \ucactor{hcs}{(10.6,-2.6)}{Cloud HCS}
+  \ucactor{hub}{(10.6,-5.4)}{Contrôleur\\d'autoguérison}
+
+  % Cas d'utilisation
+  \node[ucase] (prov) at (0,1.8)   {Provisionner un\\cluster k3s};
+  \node[ucase] (cfg)  at (5.6,3.1) {Configurer le cluster};
+  \node[ucase] (pay)  at (5.6,1.8) {Payer via Stripe};
+  \node[ucase] (prog) at (5.6,0.5) {Suivre la progression};
+  \node[ucase] (heal) at (5.6,-0.9){Activer l'autoguérison};
+  \node[ucase] (kube) at (0,-0.4)  {Télécharger\\le kubeconfig};
+  \node[ucase] (del)  at (0,-2.2)  {Supprimer un cluster};
+  \node[ucase] (ssh)  at (0,-3.8)  {Ouvrir un terminal\\sur un nœud};
+
+  % Associations
+  \draw (usr) -- (prov.west);
+  \draw (usr) -- (kube.west);
+  \draw (usr) -- (del.west);
+  \draw (usr) -- (ssh.west);
+  \draw (str) -- (pay.east);
+  \draw (hcs) -- (del.east);
+  \draw (hub) -- (heal.east);
+
+  % Relations
+  \draw[ucrel] (prov) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (cfg);
+  \draw[ucrel] (prov) -- node[ucstereo]{$\langle\langle$include$\rangle\rangle$} (pay);
+  \draw[ucrel] (prov) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (prog);
+  \draw[ucrel] (heal) -- node[ucstereo, sloped]{$\langle\langle$extend$\rangle\rangle$} (prov);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation raffiné --- Sprint 3}
+\label{fig:uc_sprint3}
+\end{figure}
+
+\subsection{Description Textuelle des Cas d'Utilisation}
+
+\begin{ucdesc}{Description textuelle du cas d'utilisation « Provisionner un cluster k3s »}{tab:uc_cluster}
+Cas d'utilisation & Provisionner un cluster k3s \\
+Acteur principal & Utilisateur authentifié \\
+Acteurs secondaires & Stripe, Cloud HCS, contrôleur d'autoguérison \\
+Pré-conditions & L'utilisateur est authentifié ; une EIP est disponible dans le quota du projet \\
+Post-conditions & Le cluster est en statut \texttt{running}, tous les nœuds sont \texttt{Ready} et le kubeconfig est disponible \\
+\midrule
+Scénario nominal &
+1.~L'utilisateur saisit le nom du cluster, le nombre de workers, les flavors, l'image, le disque et le mot de passe.\newline
+2.~Il choisit éventuellement l'option d'autoguérison ; le prix est mis à jour.\newline
+3.~Il paie via Stripe.\newline
+4.~Le système provisionne le maître (avec EIP) et les workers (IP privée) via Terraform.\newline
+5.~Le système configure le maître comme passerelle NAT et y installe k3s server.\newline
+6.~Le système joint chaque worker au cluster via le maître (hôte de rebond).\newline
+7.~Le système récupère le kubeconfig et passe le cluster en statut \texttt{running}.\newline
+8.~Si l'option est activée, le système enregistre le cluster auprès du contrôleur d'autoguérison.\newline
+9.~Un e-mail de confirmation est envoyé. \\
+\midrule
+Scénarios alternatifs &
+3a.~Paiement refusé : aucune ressource n'est créée.\newline
+4a/6a.~Échec Terraform ou k3s : le cluster passe en statut \texttt{error} et l'étape est signalée dans le flux SSE.\newline
+8a.~Échec de l'enregistrement : le cluster reste utilisable ; \texttt{self\_healing\_status} vaut \texttt{error} et le message est affiché. \\
+\end{ucdesc}
+
+% =============================================================================
+\section{Conception}
+% =============================================================================
+
+\subsection{Choix de k3s comme Distribution Kubernetes}
+
+Deux outils pouvaient installer Kubernetes sur nos VM : kubeadm~\cite{kubeadm_docs},
+l'outil de référence du projet Kubernetes, et k3s~\cite{k3s_docs}, une version
+allégée maintenue par Rancher. Dans les conditions du cloud MESRS --- workers sans
+accès direct à Internet, petites VM, installation entièrement pilotée par SSH ---
+k3s s'est imposé pour quatre raisons :
+
+\begin{itemize}
+  \item \textbf{Moins d'étapes à automatiser} : sur chaque nœud, une seule commande
+        \texttt{curl | sh} suffit, là où kubeadm demande de préparer le noyau et
+        d'installer \texttt{containerd} au préalable --- autant de commandes SSH en
+        moins, donc autant de points d'échec en moins.
+  \item \textbf{Réseau des pods inclus} : Flannel~\cite{flannel_docs} est fourni
+        avec k3s ; il n'y a pas de manifeste réseau à appliquer après coup.
+  \item \textbf{Aucun paquet système} : k3s est un exécutable autonome, ce qui
+        évite les \texttt{apt-get} qui échouaient sur les workers privés d'Internet.
+  \item \textbf{Faible consommation} : il fonctionne confortablement sur les flavors
+        disponibles dans le quota (4 vCPU, 16 Go de mémoire).
+\end{itemize}
+
+Le tableau~\ref{tab:k3s_vs_kubeadm} résume cette comparaison.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison entre kubeadm et k3s dans le contexte du projet}
+\label{tab:k3s_vs_kubeadm}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Critère} & \textbf{kubeadm} & \textbf{k3s} \\
+\midrule
+Installation & Plusieurs étapes (runtime, paquets, \texttt{kubeadm init/join}) & Une commande par nœud \\
+Réseau (CNI) & À installer séparément & Flannel intégré \\
+Dépendances & Paquets apt, dépôts externes & Binaire unique \\
+Ressources requises & Plus élevées & Réduites \\
+Adapté à un réseau contraint & Faiblement & Oui \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Architecture du Cluster}
+
+Un cluster k3s sur HCS est composé d'un nœud maître (avec une EIP) et de $N$ nœuds
+workers (IP privée uniquement). Cette topologie asymétrique a été imposée par le quota
+EIP du projet HCS partagé MESRS : une seule EIP par cluster pouvait être allouée.
+
+Le nœud maître remplit simultanément trois rôles :
+\begin{enumerate}
+  \item \textbf{Serveur API Kubernetes} (port 6443) --- accessible depuis l'extérieur
+        via l'EIP du maître.
+  \item \textbf{Hôte de rebond (bastion)} --- le backend se connecte aux nœuds workers
+        via la session SSH du maître en utilisant l'API Paramiko
+        \texttt{transport.open\_channel("direct-tcpip",...)}.
+  \item \textbf{Passerelle NAT} --- le maître transfère les paquets à destination
+        d'Internet provenant des nœuds workers, grâce à des règles
+        \texttt{iptables} MASQUERADE.
+\end{enumerate}
+
+La figure~\ref{fig:k8s_arch} illustre l'architecture réseau du cluster.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  noeud/.style={rectangle, draw, rounded corners=3pt, minimum width=3.4cm,
+               minimum height=1.4cm, align=center, font=\small},
+  ext/.style={ellipse, draw, fill=blue!10, minimum width=2.8cm, minimum height=1cm,
+              align=center, font=\small},
+  arr/.style={-{Stealth}, thick},
+  darr/.style={-{Stealth}, thick, dashed, red!70!black},
+  sarr/.style={-{Stealth}, thick, dashed, blue!60!black},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+]
+  \node[ext] (internet) at (0,4.6) {Internet};
+  \node[noeud, fill=orange!15] (maitre) at (0,1.2)
+    {\textbf{Nœud Maître} --- k3s server\\EIP : 193.95.x.x\\IP privée : 192.168.x.x};
+  \node[noeud, fill=green!10] (worker1) at (-4,-3.2)
+    {\textbf{Worker 1} --- k3s agent\\IP privée uniquement};
+  \node[noeud, fill=green!10] (workerN) at (4,-3.2)
+    {\textbf{Worker N} --- k3s agent\\IP privée uniquement};
+  \node[font=\Large] at (0,-3.2) {$\cdots$};
+  \node[noeud, fill=gray!10] (backend) at (-7.5,1.2) {\textbf{Backend}\\FastAPI};
+
+  \draw[arr]  ([xshift=-0.7cm]internet.south) -- node[lbl, left=2pt]{EIP\\(ports 6443, 22)}
+              ([xshift=-0.7cm]maitre.north);
+  \draw[darr] ([xshift=0.7cm]maitre.north) -- node[lbl, right=2pt]{NAT\\(iptables MASQUERADE)}
+              ([xshift=0.7cm]internet.south);
+
+  \draw[arr]  ([xshift=-0.6cm]maitre.south) -- node[lbl, sloped, above]{Subnet VPC}
+              ([xshift=0.4cm]worker1.north);
+  \draw[arr]  ([xshift=0.6cm]maitre.south) -- node[lbl, sloped, above]{Subnet VPC}
+              ([xshift=-0.4cm]workerN.north);
+  \draw[darr] ([xshift=1.2cm]worker1.north) -- ([xshift=-0.1cm]maitre.south);
+  \draw[darr] ([xshift=-1.2cm]workerN.north) -- ([xshift=0.1cm]maitre.south);
+  \node[lbl, text=red!70!black] at (0,-1.1) {passerelle par défaut\\= IP privée du maître};
+
+  \draw[arr]  (backend) -- node[lbl, above]{SSH (clé RSA)} (maitre);
+  \draw[sarr] (backend.south) |- node[lbl, pos=0.25, left]{SSH via le maître\\(hôte de rebond)} (worker1.west);
+
+  \begin{scope}[shift={(-8.6,-5.4)}, font=\scriptsize]
+    \draw[arr]  (0,0) -- (0.9,0);  \node[anchor=west] at (1,0) {connexion directe};
+    \draw[darr] (4,0) -- (4.9,0);  \node[anchor=west] at (5,0) {trafic Internet des workers (NAT)};
+    \draw[sarr] (10.6,0) -- (11.5,0); \node[anchor=west] at (11.6,0) {SSH par rebond};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Architecture réseau du cluster k3s sur HCS}
+\label{fig:k8s_arch}
+\end{figure}
+
+% =============================================================================
+\section{Réalisation}
+% =============================================================================
+
+\subsection{Modèle Terraform du Cluster}
+
+Le modèle Terraform du cluster (\texttt{terraform\_cluster/main.tf}) provisionne :
+\begin{itemize}
+  \item Une instance maître \texttt{hcs\_ecs\_compute\_instance} avec
+        \texttt{source\_dest\_check = false} (requis pour le transfert de paquets NAT).
+  \item Un EIP maître et une association EIP.
+  \item $N$ instances workers \texttt{hcs\_ecs\_compute\_instance} (sans EIP).
+  \item Tous les nœuds reçoivent une clé publique RSA générée dynamiquement via
+        \texttt{cloud-config} dans \texttt{user\_data}, utilisée pour le SSH sans
+        mot de passe.
+\end{itemize}
+
+\paragraph{Génération dynamique de paire de clés SSH.}
+Une paire de clés RSA 2048 bits fraîche est générée par session de provisionnement
+via Paramiko :
+
+\begin{lstlisting}[language=python, caption={Génération de paire de clés RSA par cluster},
+                   label={lst:keygen}]
+def _generate_ssh_keypair():
+    key = paramiko.RSAKey.generate(2048)
+    public_key_line = f"ssh-rsa {key.get_base64()} k3s-cluster"
+    return key, public_key_line
+\end{lstlisting}
+
+La clé publique est injectée dans les nœuds via \texttt{cloud-config} :
+
+\begin{lstlisting}[language=bash, caption={user\_data cloud-init pour l'injection de clé SSH},
+                   label={lst:cloudinit}]
+#cloud-config
+disable_root: false
+ssh_authorized_keys:
+  - ssh-rsa AAAA... k3s-cluster
+\end{lstlisting}
+
+\subsection{Séquence d'Initialisation k3s}
+
+La fonction \texttt{install\_k3s()} dans
+\texttt{backend/app/services/cluster\_service.py} exécute les étapes suivantes via SSH :
+
+\begin{enumerate}
+  \item \textbf{Attente de 120 s} pour que les VM terminent cloud-init et deviennent
+        joignables.
+  \item \textbf{Connexion au maître} via SSH direct en utilisant la clé RSA provisionnée.
+  \item \textbf{Activation du NAT sur le maître :} détection de l'interface réseau
+        par défaut, activation du \texttt{ip\_forward} et ajout d'une règle
+        MASQUERADE \texttt{iptables}.
+  \item \textbf{Installation de k3s server sur le maître :} une seule commande
+        installe et démarre le serveur k3s avec Flannel CNI intégré.
+\begin{lstlisting}[language=bash, caption={Installation k3s server sur le nœud maître},
+                   label={lst:k3s_server}]
+curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC=\
+  "server --tls-san <EIP_MAITRE> --node-ip <IP_PRIVEE>" sh -
+\end{lstlisting}
+  \item \textbf{Récupération du token de jonction} depuis
+        \texttt{/var/lib/rancher/k3s/server/node-token} sur le maître.
+  \item \textbf{Connexion aux workers via hôte de rebond} (canal \texttt{direct-tcpip}
+        Paramiko à travers le maître).
+  \item \textbf{Configuration des workers :} chaque worker est redirigé vers le
+        maître pour sortir sur Internet (nouvelle route par défaut) et reçoit un
+        serveur DNS public, 8.8.8.8, dans \texttt{/etc/resolv.conf}.
+  \item \textbf{Installation de k3s agent sur chaque worker :}
+\begin{lstlisting}[language=bash, caption={Installation k3s agent sur un nœud worker},
+                   label={lst:k3s_agent}]
+curl -sfL https://get.k3s.io | K3S_URL=https://<IP_PRIVEE_MAITRE>:6443 \
+  K3S_TOKEN=<TOKEN> sh -
+\end{lstlisting}
+  \item \textbf{Récupération du kubeconfig} depuis \texttt{/etc/rancher/k3s/k3s.yaml}
+        et réécriture de l'URL du serveur API de l'IP privée vers l'EIP du maître.
+\end{enumerate}
+
+\subsection{Solution Réseau : Maître comme Passerelle NAT}
+
+\paragraph{Problème.}
+Les nœuds workers n'ont pas d'EIP et donc aucune route internet directe. Sans accès
+à Internet, les workers ne peuvent ni télécharger le binaire k3s ni récupérer les
+images de conteneurs.
+
+\paragraph{Investigation.}
+Les tentatives initiales d'activation du transfert NAT avec uniquement des règles
+MASQUERADE \texttt{iptables} sur le maître se sont révélées insuffisantes. Les paquets
+envoyés par les workers via le maître étaient silencieusement abandonnés malgré la
+règle iptables active.
+
+\paragraph{Cause racine.}
+L'hyperviseur HCS applique un contrôle \texttt{source\_dest\_check} sur chaque carte
+réseau de VM : les paquets arrivant sur la carte du maître dont l'IP de destination
+n'est pas celle du maître lui-même sont rejetés au niveau de l'hyperviseur, avant
+d'atteindre la pile réseau Linux. Il s'agit d'un mécanisme anti-usurpation qui ne
+peut pas être désactivé depuis l'intérieur de la VM.
+
+\paragraph{Solution.}
+L'attribut \texttt{source\_dest\_check = false} a été ajouté au bloc \texttt{network}
+du maître dans Terraform, ce qui désactive le contrôle au niveau de l'hyperviseur via
+l'API HCS :
+
+\begin{lstlisting}[language=bash, caption={Terraform : désactivation de source\_dest\_check sur la carte réseau du maître},
+                   label={lst:sdc}]
+resource "hcs_ecs_compute_instance" "master" {
+  ...
+  network {
+    uuid              = var.subnet_id
+    source_dest_check = false  # autorise le transfert NAT
+  }
+}
+\end{lstlisting}
+
+Avec cette modification, le trafic internet des workers est correctement acheminé
+via la règle MASQUERADE du maître vers Internet.
+
+\subsection{Assistant et Tableau de Bord du Cluster}
+
+L'assistant de configuration du cluster (\texttt{frontend/app/build-cluster/}) collecte
+le nom du cluster, les flavors du maître et des workers, le nombre de workers, l'image
+OS, la taille du disque et le mot de passe administrateur (avec confirmation). Après le
+paiement via Stripe, la progression du provisionnement est diffusée vers le frontend
+via un endpoint SSE dédié (\texttt{GET /api/clusters/progress/:session\_id}) en six
+étapes : paiement vérifié, provisionnement de l'infrastructure, installation du
+runtime de conteneurs, initialisation du maître, jonction des workers et
+finalisation. Les figures~\ref{fig:build_cluster_config}
+et~\ref{fig:build_cluster_node_specs} présentent les deux écrans de l'assistant.
+
+\screenshot{build-cluster-config.png}{Assistant de provisionnement du cluster k3s --- configuration des nœuds maître et workers}{fig:build_cluster_config}
+
+\screenshot{build-cluster-node-specs.png}{Assistant de provisionnement du cluster k3s --- spécifications des nœuds (flavor, image OS, disque)}{fig:build_cluster_node_specs}
+
+Une fois le cluster en statut \texttt{running}, le tableau de bord l'affiche aux côtés
+des VM ordinaires avec un bouton \og{} Télécharger le kubeconfig \fg{}.
+
+\subsection{Terminal SSH pour Clusters}
+
+La page de terminal des clusters (\texttt{frontend/app/cluster-ssh/}) permet à
+l'utilisateur d'accéder à un terminal interactif vers le nœud maître ou tout nœud
+worker de son cluster, directement depuis le navigateur.
+
+L'implémentation réutilise la même infrastructure WebSocket-xterm.js développée
+pour les VM individuelles au Sprint~2. La connexion au maître s'effectue via SSH
+direct ; la connexion aux workers transite par le maître comme hôte de rebond
+(\texttt{transport.open\_channel("direct-tcpip",...)} Paramiko), en utilisant la
+clé RSA privée stockée en base de données lors du provisionnement. La
+figure~\ref{fig:cluster_ssh_terminal} montre une session ouverte sur le nœud maître.
+
+\screenshot{cluster-ssh-terminal.png}{Terminal SSH dans le navigateur --- session interactive sur le nœud maître d'un cluster k3s}{fig:cluster_ssh_terminal}
+
+\subsection{Intégration du Contrôleur d'Autoguérison (Self-Healing)}
+
+Le contrôleur d'autoguérison n'a pas été développé dans le cadre de ce stage : il a
+été conçu et réalisé par un collègue de l'équipe, et était déjà déployé lorsque nous
+l'avons intégré à VM Marketplace. Notre contribution a consisté à le rendre
+accessible depuis la plateforme sous la forme d'une option payante (\$15/mois) de
+l'assistant de cluster, puis à automatiser l'enregistrement des nouveaux clusters
+auprès de ce contrôleur à la fin du provisionnement.
+
+\paragraph{Architecture hub-spoke (existante).}
+\begin{itemize}
+  \item \textbf{Hub :} un contrôleur centralisé déjà déployé en production
+        surveille en permanence les clusters qui lui sont enregistrés.
+  \item \textbf{Spoke :} le cluster k3s nouvellement provisionné est enregistré
+        auprès du hub via la fonction \texttt{register\_spoke\_with\_hub()} du
+        service d'intégration \texttt{self\_healing\_service.py}
+        (répertoire \texttt{backend/app/services/}).
+\end{itemize}
+
+\paragraph{Travail d'intégration réalisé.}
+L'intégration a porté sur l'ajout de l'option dans l'assistant de cluster et dans le
+calcul du prix, l'ajout des champs \texttt{enable\_self\_healing},
+\texttt{self\_healing\_status} et \texttt{self\_healing\_error} au modèle
+\texttt{Cluster}, ainsi que sur l'enregistrement automatique du cluster. Après
+l'initialisation réussie de k3s, le service d'intégration :
+\begin{enumerate}
+  \item Applique le manifest RBAC \texttt{spoke-rbac.yaml} sur le cluster cible
+        (création d'un \texttt{ClusterRole} et d'un \texttt{ClusterRoleBinding}
+        accordant au hub les droits de lecture sur les ressources de charge de travail).
+  \item Envoie les coordonnées du cluster (IP maître, kubeconfig, credentials)
+        au hub via un appel HTTP authentifié.
+  \item Met à jour la colonne \texttt{self\_healing\_status} du cluster en base
+        de données (\texttt{pending} → \texttt{registered} ou \texttt{error}).
+\end{enumerate}
+
+Le statut d'enregistrement est visible dans le tableau de bord et dans l'assistant
+cluster. En cas d'erreur d'enregistrement, le message est exposé dans le champ
+\texttt{self\_healing\_error} et affiché à l'utilisateur.
+
+\subsection{Difficultés Rencontrées}
+
+\begin{itemize}
+  \item \textbf{Quota d'EIP :} le projet HCS partagé ne permettait qu'une EIP par
+        cluster. Résolu par l'architecture maître-bastion-passerelle NAT.
+  \item \textbf{Paquets abandonnés par l'hyperviseur :} le transfert NAT ne
+        fonctionnait pas malgré une configuration Linux correcte. Résolu par
+        \texttt{source\_dest\_check = false} (voir ci-dessus).
+  \item \textbf{Complexité de kubeadm :} les premières tentatives avec kubeadm
+        échouaient sur l'installation des paquets et du runtime dans un réseau
+        contraint. Résolu par le passage à k3s.
+  \item \textbf{Accès SSH aux workers :} les workers n'étant pas joignables depuis
+        Internet, un canal \texttt{direct-tcpip} à travers le maître a été mis en
+        place pour l'installation comme pour le terminal.
+\end{itemize}
+
+\section{Conclusion}
+
+Le Sprint~3 a étendu la plateforme aux clusters Kubernetes en résolvant le
+provisionnement k3s dans les contraintes de quota EIP de l'environnement partagé
+MESRS, en ajoutant un terminal SSH pour les nœuds et en intégrant, en option, le
+contrôleur d'autoguérison hub-spoke. Le schéma maître-comme-passerelle-NAT avec
+\texttt{source\_dest\_check=false} au niveau Terraform, et le choix de k3s pour sa
+simplicité d'installation dans un réseau contraint, constituent les décisions
+architecturales clés de ce sprint.

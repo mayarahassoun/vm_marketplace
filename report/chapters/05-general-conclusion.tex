@@ -12,14 +12,15 @@ manuelle d'un administrateur ?
 
 La réponse apportée est \textbf{VM Marketplace}, une plateforme cloud full-stack en
 libre-service développée sur six mois de stage chez Huawei Technologies Tunisie.
-En travaillant de manière itérative à travers trois sprints, nous avons bâti une
+En suivant la méthodologie Scrum --- un Sprint~0 d'analyse et de spécification des
+besoins suivi de trois sprints de développement --- nous avons bâti une
 architecture à trois services --- un frontend Next.js, un backend FastAPI et un moteur
 d'inférence IA distinct --- qui intègre le paiement Stripe, le provisionnement
 d'infrastructure IaC via Terraform sur HCS, la diffusion SSE pour le suivi en temps
 réel, des recommandations de VM assistées par IA via un modèle Llama~3.1 hébergé
 localement, un accès SSH dans le navigateur, la supervision Netdata, un gestionnaire
-complet du cycle de vie des clusters k3s, un contrôleur d'autoguérison hub-spoke et
-des outils de réconciliation entre la base de données et l'état Terraform cloud.
+complet du cycle de vie des clusters k3s et l'intégration, en option, d'un contrôleur
+d'autoguérison hub-spoke développé par un collègue de l'équipe.
 
 \section*{Principaux Résultats}
 
@@ -35,11 +36,9 @@ des outils de réconciliation entre la base de données et l'état Terraform clo
         supplémentaires. Le choix de k3s a simplifié l'installation à une seule
         commande par nœud, supprimant les dépendances apt problématiques dans un
         réseau contraint.
-  \item Le contrôleur d'autoguérison hub-spoke a été validé : l'enregistrement du
-        spoke auprès du hub s'effectue automatiquement après provisionnement, avec
-        propagation du statut en base de données.
-  \item Les outils de synchronisation et d'import ont résolu la divergence entre
-        l'état Terraform réel et les enregistrements de la base de données.
+  \item L'intégration du contrôleur d'autoguérison hub-spoke a été validée :
+        l'enregistrement du spoke auprès du hub s'effectue automatiquement après
+        provisionnement, avec propagation du statut en base de données.
   \item Le moteur de recommandation IA, fonctionnant entièrement sur une instance
         Ollama locale, a correctement mappé des descriptions textuelles de charges de
         travail vers des recommandations de flavor HCS avec score de confiance.
@@ -65,7 +64,9 @@ conséquence.
 
 \section*{Compétences Acquises}
 
-Ce projet m'a permis de construire et de consolider les compétences suivantes :
+Sur le plan technique, ces six mois m'ont fait progresser dans des domaines que
+la formation n'avait abordés que partiellement, en particulier l'exploitation d'un
+cloud réel et le déploiement de Kubernetes :
 
 \begin{itemize}
   \item \textbf{Infrastructure cloud :} gestion des ressources Huawei Cloud Stack,
@@ -73,7 +74,7 @@ Ce projet m'a permis de construire et de consolider les compétences suivantes :
         cloud-init.
   \item \textbf{Administration Kubernetes :} provisionnement de clusters k3s,
         réseau Flannel intégré, opérations kubectl, gestion du kubeconfig,
-        modèle hub-spoke pour l'autoguérison.
+        intégration d'un contrôleur d'autoguérison selon le modèle hub-spoke.
   \item \textbf{Développement backend :} API REST FastAPI, Server-Sent Events,
         authentification JWT, gestion de threads en arrière-plan, automatisation SSH
         Paramiko.
@@ -94,6 +95,32 @@ technique réutilisable pour les futurs déploiements HCS. La plateforme démont
 également qu'une couche de recommandation IA basée sur un LLM hébergé localement est
 viable sans dépendre d'API IA cloud externes, ce qui est particulièrement pertinent
 dans un contexte de données sensibles de recherche.
+
+\section*{Limites de la Solution}
+
+Malgré les résultats obtenus, la plateforme présente, dans sa version actuelle de
+prototype, plusieurs limites qu'il convient d'identifier :
+
+\begin{itemize}
+  \item \textbf{Suivi de progression en mémoire :} les dictionnaires
+        \texttt{progress\_store} sont perdus au redémarrage du backend ; un
+        provisionnement de plusieurs minutes peut alors perdre son suivi.
+  \item \textbf{Base de données SQLite :} adaptée au prototype, elle ne supporte pas
+        un grand nombre d'écritures concurrentes ni un déploiement sur plusieurs
+        serveurs.
+  \item \textbf{Configuration liée à \texttt{localhost} :} les adresses des services
+        sont fixées pour un environnement de développement mono-machine.
+  \item \textbf{Accès SSH par mot de passe root :} l'installation de Netdata et le
+        terminal des VM individuelles reposent sur une authentification par mot de
+        passe, moins sûre qu'une authentification par clé.
+  \item \textbf{Maître unique par cluster :} le nœud maître concentre le plan de
+        contrôle, le rôle de bastion et celui de passerelle NAT ; sa défaillance rend
+        tout le cluster indisponible.
+  \item \textbf{Jeu de données réduit :} le modèle de recommandation est entraîné sur
+        un nombre limité d'exemples, ce qui restreint sa capacité de généralisation.
+  \item \textbf{Absence de tests automatisés :} la validation a été réalisée
+        manuellement sur l'environnement de production.
+\end{itemize}
 
 \section*{Perspectives et Travaux Futurs}
 
@@ -119,10 +146,11 @@ production :
 
 \section*{Réflexion Finale}
 
-Construire une plateforme qui réduit l'écart entre un environnement cloud de production
-et des utilisateurs académiques non experts a nécessité de naviguer en permanence entre
-la conception de l'expérience utilisateur, l'ingénierie des systèmes distribués et
-les contraintes techniques spécifiques de l'infrastructure HCS. Ce stage a démontré
-que combler ces couches --- rendre les ressources cloud puissantes accessibles aux
-chercheurs qui souhaitent simplement exécuter leur code --- est à la fois
-techniquement exigeant et véritablement utile.
+Au début du stage, obtenir une VM sur le cloud du MESRS supposait d'écrire à un
+administrateur et d'attendre. À la fin, un chercheur peut décrire son besoin en une
+phrase, recevoir une configuration adaptée, payer et se connecter à sa machine depuis
+son navigateur en quelques minutes. Entre les deux, il a fallu passer sans cesse de
+l'interface utilisateur au réseau de l'hyperviseur, et accepter que la documentation
+ne réponde pas à tout : la solution du problème NAT est venue d'essais méthodiques
+plus que de la lecture. C'est sans doute l'enseignement le plus durable de ce
+stage.

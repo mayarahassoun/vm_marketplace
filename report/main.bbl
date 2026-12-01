@@ -56,8 +56,8 @@
       \strng{authornamehash}{01241b0c1f810f038232c5c4f9d761ba}
       \strng{authorfullhash}{01241b0c1f810f038232c5c4f9d761ba}
       \strng{authorfullhashraw}{01241b0c1f810f038232c5c4f9d761ba}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{\url{https://mesrscloud.rnu.tn}}
@@ -79,8 +79,8 @@
       \strng{authorfullhash}{a1c2e9da612abcaee448d068b974f7dd}
       \strng{authorfullhashraw}{a1c2e9da612abcaee448d068b974f7dd}
       \field{extraname}{1}
-      \field{sortinit}{3}
-      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{\url{https://support.huaweicloud.com/intl/en-us/hcs/index.html}}
@@ -102,191 +102,138 @@
       \strng{authorfullhash}{a1c2e9da612abcaee448d068b974f7dd}
       \strng{authorfullhashraw}{a1c2e9da612abcaee448d068b974f7dd}
       \field{extraname}{2}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{\url{https://registry.terraform.io/providers/huaweicloud/hcs/latest/docs}}
       \field{note}{Accessed: 2026-06-01}
       \field{title}{Terraform Provider for Huawei Cloud Stack (\texttt{huaweicloud/hcs}), v2.4.0}
     \endentry
-    \entry{horizon_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=bfe5958c161d33944ea5630d1995d2ad}{%
-           family={{OpenStack Foundation}},
-           familyi={O\bibinitperiod}}}%
+    \entry{nist_cloud}{report}{}{}
+      \name{author}{2}{}{%
+        {{hash=eac098e5805fbc204d757a7083c69ac6}{%
+           family={Mell},
+           familyi={M\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=f32f3f75de51838401f618755c8a6620}{%
+           family={Grance},
+           familyi={G\bibinitperiod},
+           given={Timothy},
+           giveni={T\bibinitperiod}}}%
       }
-      \strng{namehash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{fullhash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{fullhashraw}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{bibnamehash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{authorbibnamehash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{authornamehash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{authorfullhash}{bfe5958c161d33944ea5630d1995d2ad}
-      \strng{authorfullhashraw}{bfe5958c161d33944ea5630d1995d2ad}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://docs.openstack.org/horizon}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{OpenStack Horizon --- The {OpenStack} Dashboard}
-    \endentry
-    \entry{proxmox_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=1084f35a33bdcbc0ab83c1de6b0683f6}{%
-           family={{Proxmox Server Solutions GmbH}},
-           familyi={P\bibinitperiod}}}%
+      \list{institution}{2}{%
+        {National Institute of Standards}%
+        {Technology}%
       }
-      \strng{namehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{fullhash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{fullhashraw}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{bibnamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{authorbibnamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{authornamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{authorfullhash}{1084f35a33bdcbc0ab83c1de6b0683f6}
-      \strng{authorfullhashraw}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{namehash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{fullhash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{fullhashraw}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{bibnamehash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{authorbibnamehash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{authornamehash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{authorfullhash}{d1f558bbc290d0967925307c14bc2d83}
+      \strng{authorfullhashraw}{d1f558bbc290d0967925307c14bc2d83}
       \field{sortinit}{6}
       \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://pve.proxmox.com/pve-docs}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{Proxmox {VE} Documentation}
+      \field{number}{800-145}
+      \field{title}{The NIST Definition of Cloud Computing}
+      \field{type}{Special Publication}
+      \field{year}{2011}
     \endentry
-    \entry{vmware_vcd}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=7da57f1962f18dcb73eba4178b672fed}{%
-           family={{VMware, Inc.}},
-           familyi={V\bibinitperiod}}}%
+    \entry{kubernetes_book}{book}{}{}
+      \name{author}{4}{}{%
+        {{hash=f81bf4ac2381d4b3bdc662e5d904ceb8}{%
+           family={Burns},
+           familyi={B\bibinitperiod},
+           given={Brendan},
+           giveni={B\bibinitperiod}}}%
+        {{hash=eda44bf2f7c12589ed7065b4a8eb333c}{%
+           family={Beda},
+           familyi={B\bibinitperiod},
+           given={Joe},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1b70b429013629d4ac932743e3ff5f8c}{%
+           family={Hightower},
+           familyi={H\bibinitperiod},
+           given={Kelsey},
+           giveni={K\bibinitperiod}}}%
+        {{hash=9b31bb1fe9e54cbc95437c8a5d49f5eb}{%
+           family={Evenson},
+           familyi={E\bibinitperiod},
+           given={Lachlan},
+           giveni={L\bibinitperiod}}}%
       }
-      \strng{namehash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{fullhash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{fullhashraw}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{bibnamehash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{authorbibnamehash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{authornamehash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{authorfullhash}{7da57f1962f18dcb73eba4178b672fed}
-      \strng{authorfullhashraw}{7da57f1962f18dcb73eba4178b672fed}
+      \list{publisher}{1}{%
+        {O'Reilly Media}%
+      }
+      \strng{namehash}{17b433ded7ffa09f701064de70089d7b}
+      \strng{fullhash}{ce97230b69af5096ed8cb4a6e2ffe325}
+      \strng{fullhashraw}{ce97230b69af5096ed8cb4a6e2ffe325}
+      \strng{bibnamehash}{ce97230b69af5096ed8cb4a6e2ffe325}
+      \strng{authorbibnamehash}{ce97230b69af5096ed8cb4a6e2ffe325}
+      \strng{authornamehash}{17b433ded7ffa09f701064de70089d7b}
+      \strng{authorfullhash}{ce97230b69af5096ed8cb4a6e2ffe325}
+      \strng{authorfullhashraw}{ce97230b69af5096ed8cb4a6e2ffe325}
       \field{sortinit}{7}
       \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://docs.vmware.com/en/VMware-Cloud-Director}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{{VMware Cloud Director} Documentation}
+      \field{edition}{3rd}
+      \field{title}{Kubernetes: Up and Running}
+      \field{year}{2022}
     \endentry
-    \entry{aws_console}{misc}{}{}
+    \entry{k3s_docs}{misc}{}{}
       \name{author}{1}{}{%
-        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
-           family={{Amazon Web Services}},
-           familyi={A\bibinitperiod}}}%
+        {{hash=b3ef4ad48a14e71f147f78df7335aa9a}{%
+           family={{Rancher Labs (SUSE)}},
+           familyi={R\bibinitperiod}}}%
       }
-      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
-      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{namehash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{fullhash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{fullhashraw}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{bibnamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{authorbibnamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{authornamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{authorfullhash}{b3ef4ad48a14e71f147f78df7335aa9a}
+      \strng{authorfullhashraw}{b3ef4ad48a14e71f147f78df7335aa9a}
       \field{sortinit}{8}
       \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://aws.amazon.com/console}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{{AWS Management Console} --- Overview}
+      \field{howpublished}{\url{https://k3s.io}}
+      \field{note}{Accessed: 2026-06-15}
+      \field{title}{k3s --- Lightweight Kubernetes}
     \endentry
-    \entry{nextjs_docs}{misc}{}{}
+    \entry{terraform_book}{book}{}{}
       \name{author}{1}{}{%
-        {{hash=dc173d57136dbe619cbccee88ee6421c}{%
-           family={{Vercel}},
-           familyi={V\bibinitperiod}}}%
+        {{hash=6595dcec8c9a2c58c01c8e6711cb5911}{%
+           family={Brikman},
+           familyi={B\bibinitperiod},
+           given={Yevgeniy},
+           giveni={Y\bibinitperiod}}}%
       }
-      \strng{namehash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{fullhash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{fullhashraw}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{bibnamehash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{authorbibnamehash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{authornamehash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{authorfullhash}{dc173d57136dbe619cbccee88ee6421c}
-      \strng{authorfullhashraw}{dc173d57136dbe619cbccee88ee6421c}
+      \list{publisher}{1}{%
+        {O'Reilly Media}%
+      }
+      \strng{namehash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{fullhash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{fullhashraw}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{bibnamehash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{authorbibnamehash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{authornamehash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{authorfullhash}{6595dcec8c9a2c58c01c8e6711cb5911}
+      \strng{authorfullhashraw}{6595dcec8c9a2c58c01c8e6711cb5911}
       \field{sortinit}{9}
       \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://nextjs.org/docs}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{{Next.js} Documentation, v14}
-    \endentry
-    \entry{tailwind_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=115eb058b42d5a622d39c9383748c476}{%
-           family={{Tailwind Labs}},
-           familyi={T\bibinitperiod}}}%
-      }
-      \strng{namehash}{115eb058b42d5a622d39c9383748c476}
-      \strng{fullhash}{115eb058b42d5a622d39c9383748c476}
-      \strng{fullhashraw}{115eb058b42d5a622d39c9383748c476}
-      \strng{bibnamehash}{115eb058b42d5a622d39c9383748c476}
-      \strng{authorbibnamehash}{115eb058b42d5a622d39c9383748c476}
-      \strng{authornamehash}{115eb058b42d5a622d39c9383748c476}
-      \strng{authorfullhash}{115eb058b42d5a622d39c9383748c476}
-      \strng{authorfullhashraw}{115eb058b42d5a622d39c9383748c476}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://tailwindcss.com/docs}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{Tailwind {CSS} Documentation}
-    \endentry
-    \entry{fastapi_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=f5305ee02dd2a5c6215b53401b4a10b0}{%
-           family={Ramírez},
-           familyi={R\bibinitperiod},
-           given={Sebastián},
-           giveni={S\bibinitperiod}}}%
-      }
-      \strng{namehash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{fullhash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{fullhashraw}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{bibnamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{authorbibnamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{authornamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{authorfullhash}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \strng{authorfullhashraw}{f5305ee02dd2a5c6215b53401b4a10b0}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://fastapi.tiangolo.com}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{{FastAPI} Documentation}
-    \endentry
-    \entry{ollama_docs}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=c23e8db458397f37c8e8d98e94e55a18}{%
-           family={{Ollama}},
-           familyi={O\bibinitperiod}}}%
-      }
-      \strng{namehash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{fullhash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{fullhashraw}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{bibnamehash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{authorbibnamehash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{authornamehash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{authorfullhash}{c23e8db458397f37c8e8d98e94e55a18}
-      \strng{authorfullhashraw}{c23e8db458397f37c8e8d98e94e55a18}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://ollama.com/docs}}
-      \field{note}{Accessed: 2026-06-01}
-      \field{title}{Ollama --- Run Large Language Models Locally}
+      \field{edition}{3rd}
+      \field{title}{Terraform: Up \& Running}
+      \field{year}{2022}
     \endentry
     \entry{llama31}{misc}{}{}
       \name{author}{1}{}{%
@@ -311,6 +258,242 @@
       \field{title}{Llama 3.1 --- Open Foundation and Fine-Tuned Chat Models}
       \field{year}{2024}
     \endentry
+    \entry{ollama_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=c23e8db458397f37c8e8d98e94e55a18}{%
+           family={{Ollama}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \strng{namehash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{fullhash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{fullhashraw}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{bibnamehash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{authorbibnamehash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{authornamehash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{authorfullhash}{c23e8db458397f37c8e8d98e94e55a18}
+      \strng{authorfullhashraw}{c23e8db458397f37c8e8d98e94e55a18}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://ollama.com/docs}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{Ollama --- Run Large Language Models Locally}
+    \endentry
+    \entry{friedman_gbm}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=ce884cc144616c39e723a8fe2eb3c879}{%
+           family={Friedman},
+           familyi={F\bibinitperiod},
+           given={Jerome\bibnamedelima H.},
+           giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{fullhash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{fullhashraw}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{bibnamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorbibnamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authornamehash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorfullhash}{ce884cc144616c39e723a8fe2eb3c879}
+      \strng{authorfullhashraw}{ce884cc144616c39e723a8fe2eb3c879}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{The Annals of Statistics}
+      \field{number}{5}
+      \field{title}{Greedy Function Approximation: A Gradient Boosting Machine}
+      \field{volume}{29}
+      \field{year}{2001}
+      \field{pages}{1189\bibrangedash 1232}
+      \range{pages}{44}
+    \endentry
+    \entry{horizon_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=bfe5958c161d33944ea5630d1995d2ad}{%
+           family={{OpenStack Foundation}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \strng{namehash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{fullhash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{fullhashraw}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{bibnamehash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{authorbibnamehash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{authornamehash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{authorfullhash}{bfe5958c161d33944ea5630d1995d2ad}
+      \strng{authorfullhashraw}{bfe5958c161d33944ea5630d1995d2ad}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://docs.openstack.org/horizon}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{OpenStack Horizon --- The {OpenStack} Dashboard}
+    \endentry
+    \entry{proxmox_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=1084f35a33bdcbc0ab83c1de6b0683f6}{%
+           family={{Proxmox Server Solutions GmbH}},
+           familyi={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{fullhash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{fullhashraw}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{bibnamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{authorbibnamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{authornamehash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{authorfullhash}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \strng{authorfullhashraw}{1084f35a33bdcbc0ab83c1de6b0683f6}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://pve.proxmox.com/pve-docs}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{Proxmox {VE} Documentation}
+    \endentry
+    \entry{vmware_vcd}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=7da57f1962f18dcb73eba4178b672fed}{%
+           family={{VMware, Inc.}},
+           familyi={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{fullhash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{fullhashraw}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{bibnamehash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{authorbibnamehash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{authornamehash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{authorfullhash}{7da57f1962f18dcb73eba4178b672fed}
+      \strng{authorfullhashraw}{7da57f1962f18dcb73eba4178b672fed}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://docs.vmware.com/en/VMware-Cloud-Director}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{VMware Cloud Director} Documentation}
+    \endentry
+    \entry{aws_console}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=3eb2c1a57a8160029f036e3dcbf84bf1}{%
+           family={{Amazon Web Services}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{fullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{bibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorbibnamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authornamehash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhash}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \strng{authorfullhashraw}{3eb2c1a57a8160029f036e3dcbf84bf1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://aws.amazon.com/console}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{AWS Management Console} --- Overview}
+    \endentry
+    \entry{scrum_guide}{misc}{}{}
+      \name{author}{2}{}{%
+        {{hash=ee6f08fcba839e09471a0bc69152b6a5}{%
+           family={Schwaber},
+           familyi={S\bibinitperiod},
+           given={Ken},
+           giveni={K\bibinitperiod}}}%
+        {{hash=6e3f26f6f816a26c6ab36bc7a899bcde}{%
+           family={Sutherland},
+           familyi={S\bibinitperiod},
+           given={Jeff},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{fullhash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{fullhashraw}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{bibnamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorbibnamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authornamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorfullhash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorfullhashraw}{303ea1dc92fd8c772eac56316b2074ef}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://scrumguides.org/scrum-guide.html}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{The {Scrum} Guide --- The Definitive Guide to Scrum: The Rules of the Game}
+      \field{year}{2020}
+    \endentry
+    \entry{nextjs_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=dc173d57136dbe619cbccee88ee6421c}{%
+           family={{Vercel}},
+           familyi={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{fullhash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{fullhashraw}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{bibnamehash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{authorbibnamehash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{authornamehash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{authorfullhash}{dc173d57136dbe619cbccee88ee6421c}
+      \strng{authorfullhashraw}{dc173d57136dbe619cbccee88ee6421c}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://nextjs.org/docs}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{Next.js} Documentation, v14}
+    \endentry
+    \entry{tailwind_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=115eb058b42d5a622d39c9383748c476}{%
+           family={{Tailwind Labs}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{fullhash}{115eb058b42d5a622d39c9383748c476}
+      \strng{fullhashraw}{115eb058b42d5a622d39c9383748c476}
+      \strng{bibnamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorbibnamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authornamehash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorfullhash}{115eb058b42d5a622d39c9383748c476}
+      \strng{authorfullhashraw}{115eb058b42d5a622d39c9383748c476}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://tailwindcss.com/docs}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{Tailwind {CSS} Documentation}
+    \endentry
+    \entry{fastapi_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=f5305ee02dd2a5c6215b53401b4a10b0}{%
+           family={Ramírez},
+           familyi={R\bibinitperiod},
+           given={Sebastián},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{fullhash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{fullhashraw}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{bibnamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{authorbibnamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{authornamehash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{authorfullhash}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \strng{authorfullhashraw}{f5305ee02dd2a5c6215b53401b4a10b0}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://fastapi.tiangolo.com}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{FastAPI} Documentation}
+    \endentry
     \entry{paramiko_docs}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=0476c0aed7c9ef253f4667d2675c134d}{%
@@ -325,13 +508,57 @@
       \strng{authornamehash}{0476c0aed7c9ef253f4667d2675c134d}
       \strng{authorfullhash}{0476c0aed7c9ef253f4667d2675c134d}
       \strng{authorfullhashraw}{0476c0aed7c9ef253f4667d2675c134d}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{\url{https://www.paramiko.org}}
       \field{note}{Accessed: 2026-06-01}
       \field{title}{Paramiko Documentation}
+    \endentry
+    \entry{sqlite_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=dff733f23ac0303d52e5e06590877a49}{%
+           family={{SQLite Consortium}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{fullhash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{fullhashraw}{dff733f23ac0303d52e5e06590877a49}
+      \strng{bibnamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorbibnamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authornamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorfullhash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorfullhashraw}{dff733f23ac0303d52e5e06590877a49}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://www.sqlite.org/docs.html}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{SQLite} Documentation}
+    \endentry
+    \entry{sqlalchemy_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=d7ff5e6b2cb2e705e957a122baab5180}{%
+           family={{SQLAlchemy Authors}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{fullhash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{fullhashraw}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{bibnamehash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{authorbibnamehash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{authornamehash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{authorfullhash}{d7ff5e6b2cb2e705e957a122baab5180}
+      \strng{authorfullhashraw}{d7ff5e6b2cb2e705e957a122baab5180}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://docs.sqlalchemy.org}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{{SQLAlchemy} 2.0 Documentation}
     \endentry
     \entry{netdata_docs}{misc}{}{}
       \name{author}{1}{}{%
@@ -347,35 +574,118 @@
       \strng{authornamehash}{17308ba826dd139ef14bb921f115d530}
       \strng{authorfullhash}{17308ba826dd139ef14bb921f115d530}
       \strng{authorfullhashraw}{17308ba826dd139ef14bb921f115d530}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{howpublished}{\url{https://learn.netdata.cloud}}
       \field{note}{Accessed: 2026-06-01}
       \field{title}{Netdata Documentation}
     \endentry
-    \entry{k3s_docs}{misc}{}{}
+    \entry{stripe_docs}{misc}{}{}
       \name{author}{1}{}{%
-        {{hash=b3ef4ad48a14e71f147f78df7335aa9a}{%
-           family={{Rancher Labs (SUSE)}},
-           familyi={R\bibinitperiod}}}%
+        {{hash=f4e3fabc55d11a5d2532c6cb097ae0ff}{%
+           family={{Stripe, Inc.}},
+           familyi={S\bibinitperiod}}}%
       }
-      \strng{namehash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{fullhash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{fullhashraw}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{bibnamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{authorbibnamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{authornamehash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{authorfullhash}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \strng{authorfullhashraw}{b3ef4ad48a14e71f147f78df7335aa9a}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \strng{namehash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{fullhash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{fullhashraw}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{bibnamehash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{authorbibnamehash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{authornamehash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{authorfullhash}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \strng{authorfullhashraw}{f4e3fabc55d11a5d2532c6cb097ae0ff}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://k3s.io}}
-      \field{note}{Accessed: 2026-06-15}
-      \field{title}{k3s --- Lightweight Kubernetes}
+      \field{howpublished}{\url{https://stripe.com/docs/payments}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{Stripe Payments Documentation}
+    \endentry
+    \entry{sklearn}{article}{}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{hash=bab4e5caee2d67831e464ce575022b37}{%
+           family={Pedregosa},
+           familyi={P\bibinitperiod},
+           given={Fabian},
+           giveni={F\bibinitperiod}}}%
+        {{hash=cfa3239dded54488f9a82a5718d5b927}{%
+           family={Varoquaux},
+           familyi={V\bibinitperiod},
+           given={Gaël},
+           giveni={G\bibinitperiod}}}%
+        {{hash=12ebe424e1c87de156c57e8fa7683f46}{%
+           family={Gramfort},
+           familyi={G\bibinitperiod},
+           given={Alexandre},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{fullhash}{026cfc129149d06bacef9a7806267d69}
+      \strng{fullhashraw}{026cfc129149d06bacef9a7806267d69}
+      \strng{bibnamehash}{026cfc129149d06bacef9a7806267d69}
+      \strng{authorbibnamehash}{026cfc129149d06bacef9a7806267d69}
+      \strng{authornamehash}{9ec95d747bac3417f92265a9a44f8bb4}
+      \strng{authorfullhash}{026cfc129149d06bacef9a7806267d69}
+      \strng{authorfullhashraw}{026cfc129149d06bacef9a7806267d69}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Machine Learning Research}
+      \field{title}{Scikit-learn: Machine Learning in {P}ython}
+      \field{volume}{12}
+      \field{year}{2011}
+      \field{pages}{2825\bibrangedash 2830}
+      \range{pages}{6}
+    \endentry
+    \entry{kubeadm_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=2d59415e2a7f69ba84f41eb3adae9ef5}{%
+           family={{Kubernetes Project}},
+           familyi={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{fullhash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{fullhashraw}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{bibnamehash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{authorbibnamehash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{authornamehash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{authorfullhash}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \strng{authorfullhashraw}{2d59415e2a7f69ba84f41eb3adae9ef5}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{kubeadm --- Bootstrapping a Kubernetes Cluster}
+    \endentry
+    \entry{flannel_docs}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=bd2e929dfe84f9fec5f75dc88408f225}{%
+           family={{Flannel Contributors}},
+           familyi={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{fullhash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{fullhashraw}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{bibnamehash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{authorbibnamehash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{authornamehash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{authorfullhash}{bd2e929dfe84f9fec5f75dc88408f225}
+      \strng{authorfullhashraw}{bd2e929dfe84f9fec5f75dc88408f225}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://github.com/flannel-io/flannel}}
+      \field{note}{Accessed: 2026-06-01}
+      \field{title}{Flannel --- A network fabric for containers, designed for {Kubernetes}}
     \endentry
   \enddatalist
 \endrefsection

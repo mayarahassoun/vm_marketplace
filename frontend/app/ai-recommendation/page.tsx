@@ -68,7 +68,7 @@ export default function AiRecommendationPage() {
   const router = useRouter()
   const { setData } = useBuildVM()
   const [userRequest, setUserRequest] = useState(
-    "Je veux une VM pour une application universitaire utilisée par 300 étudiants avec un budget moyen."
+    "I am a professor at the University of Carthage and I need a VM to host an e-learning platform for 500 students, running Jupyter notebooks, Python environments and storing research datasets throughout the academic year."
   )
   const [result, setResult] = useState<RecommendationResult | null>(null)
   const [loading, setLoading] = useState(false)
@@ -113,7 +113,7 @@ export default function AiRecommendationPage() {
     setData((prev) => ({
       ...prev,
       vmName: "ai-demo-vm",
-      description: `Configuration recommandee par le moteur AI pour: ${userRequest}`,
+      description: `Configuration recommended by AI engine for: ${userRequest}`,
       instanceId: deployConfig.instance_flavor_id,
       instanceName: deployConfig.instance_flavor_id,
       instanceCpu: config.cpu,
@@ -148,20 +148,20 @@ export default function AiRecommendationPage() {
         <div className="mb-8">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">
             <Sparkles className="h-4 w-4" />
-            Recommandation IA VM
+            AI VM Recommendation
           </div>
           <h1 className="text-4xl font-bold text-slate-900">
-            Assistant intelligent de recommandation VM
+            Intelligent VM Recommendation Assistant
           </h1>
           <p className="mt-3 max-w-2xl text-slate-600">
-            Decrivez le besoin de votre application et obtenez une VM adaptee,
-            avec les besoins extraits, les scores de raisonnement et une justification.
+            Describe your application needs and get a tailored VM recommendation,
+            with extracted requirements, reasoning scores and a full justification.
           </p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold">Besoin utilisateur</h2>
+            <h2 className="text-xl font-semibold">Your Request</h2>
             <textarea
               value={userRequest}
               onChange={(e) => setUserRequest(e.target.value)}
@@ -181,25 +181,25 @@ export default function AiRecommendationPage() {
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-black py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <BrainCircuit className="h-4 w-4" />
-              {loading ? "Analyse..." : "Recommander"}
+              {loading ? "Analyzing..." : "Get Recommendation"}
             </button>
           </section>
 
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             {!result || !config || !scores ? (
               <div className="flex h-full min-h-80 items-center justify-center text-slate-400">
-                Aucun résultat pour le moment
+                No results yet
               </div>
             ) : (
               <div className="space-y-5">
                 {!result.llm_used && (
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
-                    Ollama est indisponible. Le moteur utilise une extraction deterministe.
+                    Ollama is unavailable. The engine is using deterministic extraction.
                   </div>
                 )}
 
                 <div className="rounded-xl bg-blue-50 p-5">
-                  <p className="text-sm text-blue-600">Flavor recommandé</p>
+                  <p className="text-sm text-blue-600">Recommended Flavor</p>
                   <p className="text-3xl font-bold text-blue-950">
                     {config.flavor_id}
                   </p>
@@ -209,18 +209,18 @@ export default function AiRecommendationPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <Info icon={<Cpu className="h-4 w-4" />} label="CPU" value={config.cpu} />
                   <Info icon={<MemoryStick className="h-4 w-4" />} label="RAM" value={config.ram} />
-                  <Info icon={<HardDrive className="h-4 w-4" />} label="Stockage" value={`${result.ready_to_deploy.system_disk_size} GB ${result.ready_to_deploy.system_disk_type}`} />
-                  <Info icon={<Database className="h-4 w-4" />} label="Cout estime" value={`$${result.ready_to_deploy.estimated_monthly_cost}/mo`} />
+                  <Info icon={<HardDrive className="h-4 w-4" />} label="Storage" value={`${result.ready_to_deploy.system_disk_size} GB ${result.ready_to_deploy.system_disk_type}`} />
+                  <Info icon={<Database className="h-4 w-4" />} label="Est. Cost" value={`$${result.ready_to_deploy.estimated_monthly_cost}/mo`} />
                 </div>
 
                 <div className="grid gap-3 md:grid-cols-3">
-                  <Score label="Charge" value={scores.workload_score} />
-                  <Score label="Ressources" value={scores.resource_score} />
-                  <Score label="Criticite" value={scores.criticality_score} />
+                  <Score label="Workload" value={scores.workload_score} />
+                  <Score label="Resources" value={scores.resource_score} />
+                  <Score label="Criticality" value={scores.criticality_score} />
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <h3 className="font-semibold text-slate-900">Resume de la decision</h3>
+                  <h3 className="font-semibold text-slate-900">Decision Summary</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
                     {result.decision_summary.why_this_flavor}
                   </p>
@@ -234,7 +234,7 @@ export default function AiRecommendationPage() {
 
                 {result.reasoned_parameters.reasoning.steps.length > 0 && (
                   <div className="rounded-xl border p-4">
-                    <h3 className="font-semibold text-slate-900">Etapes du raisonnement</h3>
+                    <h3 className="font-semibold text-slate-900">Reasoning Steps</h3>
                     <ul className="mt-3 space-y-2 text-sm text-slate-600">
                       {result.reasoned_parameters.reasoning.steps.map((step) => (
                         <li key={step} className="flex gap-2">
@@ -251,7 +251,7 @@ export default function AiRecommendationPage() {
                   onClick={handleUseRecommendation}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white hover:bg-slate-900"
                 >
-                  Utiliser cette recommandation
+                  Use this Recommendation
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

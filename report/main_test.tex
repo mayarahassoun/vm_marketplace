@@ -1,0 +1,45 @@
+\input{preamble}
+
+\begin{document}
+
+% ─── Roman-numbered front matter ──────────────────────────────────────────────
+\pagenumbering{roman}
+\input{frontmatter/dedication_test}
+\input{frontmatter/acknowledgments_test}
+\input{frontmatter/abstract}
+
+% [TEST] \tableofcontents
+\clearpage
+% [TEST] \listoffigures
+\clearpage
+% [TEST] \listoftables
+\clearpage
+% [TEST] \input{frontmatter/abbreviations}
+\clearpage
+
+% ─── Main content (arabic page numbers) ───────────────────────────────────────
+\pagenumbering{arabic}
+\input{chapters/00-general-introduction}
+\input{chapters/01-general-context}
+\input{chapters/02-requirements-and-architecture}
+% Ancien chapitre unique « Conception et Réalisation » (fichier conservé, désactivé)
+% \input{chapters/03-design-and-realization}
+\input{chapters/03-sprint1}
+\input{chapters/03-sprint2}
+\input{chapters/03-sprint3}
+% Chapitre « Tests et Validation » retiré du rapport (fichier conservé)
+% \input{chapters/04-validation-and-evaluation}
+\input{chapters/05-general-conclusion}
+
+% ─── Bibliography ─────────────────────────────────────────────────────────────
+\clearpage
+% [TEST] \printbibliography[title={Bibliographie / Netographie}]
+% [TEST] \addcontentsline{toc}{chapter}{Bibliographie / Netographie}
+
+% ─── Appendices ───────────────────────────────────────────────────────────────
+\appendix
+\input{appendices/appendix-a-api}
+% Annexe B « Modèle Terraform du Cluster » retirée (fichier conservé)
+% \input{appendices/appendix-b-terraform}
+
+\end{document}

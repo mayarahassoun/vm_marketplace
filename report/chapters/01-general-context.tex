@@ -4,7 +4,8 @@
 
 Ce chapitre établit le contexte dans lequel VM Marketplace a été conçue et développée.
 Nous présentons d'abord l'organisme d'accueil, puis nous situons le projet dans le
-paysage cloud académique tunisien, définissons la problématique, étudions les solutions
+paysage cloud académique tunisien, définissons la problématique et les concepts de
+base, étudions les solutions
 existantes, proposons notre réponse et justifions la méthodologie de développement
 adoptée.
 
@@ -14,32 +15,118 @@ adoptée.
 
 \subsection{Informations Générales}
 
-Huawei Technologies Co., Ltd.\ est une multinationale chinoise de technologie fondée
-en 1987 à Shenzhen, Chine, par Ren Zhengfei. Elle est aujourd'hui l'un des plus grands
-fournisseurs mondiaux d'infrastructure TIC (Technologies de l'Information et de la
-Communication) et de dispositifs intelligents, avec des activités dans plus de
-170 pays et un chiffre d'affaires dépassant 92 milliards de dollars en
-2023~\cite{huawei2023annual}.
+Le logo du groupe est reproduit à la figure~\ref{fig:huawei_logo}.
 
-\textbf{Huawei Technologies Tunisie} est la filiale locale chargée du déploiement
-des solutions entreprise et gouvernementales de Huawei sur le marché nord-africain.
-En Tunisie, la société a établi un partenariat stratégique avec le MESRS pour fournir
-et opérer l'infrastructure nationale \textbf{Huawei Cloud Stack (HCS)} au profit des
-institutions académiques~\cite{mesrs_hcs}.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \node (logo) {\logoHuawei[3cm]};
+    \node[below=2pt of logo, font=\Large\bfseries\sffamily] {HUAWEI};
+  \end{tikzpicture}
+  \caption{Logo de Huawei Technologies}
+  \label{fig:huawei_logo}
+\end{figure}
+
+Le stage s'est déroulé chez Huawei, groupe créé à Shenzhen en 1987. Parti de la
+revente d'équipements téléphoniques, le groupe conçoit aujourd'hui aussi bien des
+réseaux d'opérateurs que des serveurs, des plateformes cloud et des terminaux, et il
+est implanté dans plus de 170 pays~\cite{huawei2023annual}. Deux traits de
+l'entreprise ont un lien direct avec ce projet : son capital est réparti entre ses
+salariés, et une part de son chiffre d'affaires supérieure à 20~\% est réinvestie
+chaque année en recherche et développement~\cite{huawei2023annual}. C'est de cet
+effort de R\&D qu'est issue la plateforme Huawei Cloud Stack sur laquelle porte
+ce projet. Le tableau~\ref{tab:huawei_fiche} regroupe les informations d'identité
+de l'entreprise.
+
+\begin{table}[H]
+\centering
+\caption{Fiche signalétique de Huawei Technologies}
+\label{tab:huawei_fiche}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Raison sociale & Huawei Technologies Co., Ltd. \\
+Date de création & 1987 \\
+Fondateur & Ren Zhengfei \\
+Siège social & Shenzhen, Chine \\
+Statut & Entreprise privée détenue par ses employés \\
+Secteur d'activité & Technologies de l'information et de la communication (TIC) \\
+Présence & Plus de 170 pays et régions \\
+Filiale d'accueil & Huawei Technologies Tunisie \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Domaines d'Activité}
+
+La figure~\ref{fig:huawei_domains} situe les cinq métiers du groupe. Pour ce
+projet, un seul d'entre eux est réellement concerné : le cloud, et plus précisément
+l'offre privée installée chez le client. Les autres métiers sont cités pour donner
+une idée de l'environnement dans lequel évolue l'équipe :
+
+\begin{itemize}
+  \item \textbf{Réseaux et infrastructure :} matériel 4G/5G et cœur de réseau vendu
+        aux opérateurs, mais aussi serveurs, stockage et commutateurs pour les
+        centres de données d'entreprise ;
+  \item \textbf{Cloud :} une offre publique (Huawei Cloud) et une offre privée
+        déployée dans les locaux du client (Huawei Cloud Stack) --- c'est cette
+        dernière qu'utilise le MESRS ;
+  \item \textbf{Appareils grand public :} téléphones, tablettes, ordinateurs
+        portables et montres connectées ;
+  \item \textbf{Énergie :} onduleurs solaires et alimentation des sites télécoms et
+        des salles serveurs ;
+  \item \textbf{Automobile :} briques logicielles et électroniques pour les
+        véhicules électriques connectés.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  dom/.style={rectangle, draw, rounded corners=4pt, minimum width=3.1cm,
+              minimum height=1.3cm, align=center, font=\scriptsize, text width=2.9cm},
+]
+  \node[circle, draw, thick, fill=red!8, minimum size=2.2cm, align=center,
+        font=\small\bfseries] (h) at (0,0) {Huawei};
+  \node[dom, fill=blue!10]   (d1) at (-5.2,1.6)  {\textbf{Infrastructure TIC}\\opérateurs et entreprises};
+  \node[dom, fill=orange!15] (d2) at (0,2.9)     {\textbf{Cloud computing}\\Huawei Cloud, HCS};
+  \node[dom, fill=green!10]  (d3) at (5.2,1.6)   {\textbf{Terminaux}\\grand public};
+  \node[dom, fill=yellow!15] (d4) at (-3.2,-2.4) {\textbf{Énergie numérique}};
+  \node[dom, fill=purple!10] (d5) at (3.2,-2.4)  {\textbf{Solutions automobiles}\\intelligentes};
+  \foreach \d in {d1,d2,d3,d4,d5}{\draw[thick, gray] (h) -- (\d);}
+\end{tikzpicture}}
+\caption{Principaux domaines d'activité de Huawei}
+\label{fig:huawei_domains}
+\end{figure}
+
+\subsection{Huawei en Tunisie}
+
+La filiale tunisienne, \textbf{Huawei Technologies Tunisie}, travaille avec trois
+types de clients : les opérateurs télécoms, les entreprises privées et le secteur
+public. Son rôle ne se limite pas à livrer du matériel ; elle installe les
+solutions, en assure le suivi et forme les équipes techniques qui les exploitent.
+
+Le client directement concerné par ce stage est le Ministère de l'Enseignement Supérieur
+et de la Recherche Scientifique (MESRS). Huawei Tunisie lui fournit et l'aide à
+exploiter un cloud privé \textbf{Huawei Cloud Stack (HCS)} mis à la disposition des
+universités~\cite{mesrs_hcs}. C'est cet environnement réel, et non une maquette, qui
+a servi de cible à toute la plateforme développée pendant le stage.
 
 \subsection{Huawei Cloud Stack (HCS)}
 
-Huawei Cloud Stack est la plateforme cloud on-premises de Huawei, conçue pour les
-déploiements gouvernementaux et d'entreprise où la souveraineté des données exige que
-les ressources de calcul restent dans un périmètre physique contrôlé. Le déploiement
-MESRS, accessible à l'adresse \textit{mesrscloud.rnu.tn}, met à disposition des
-universités et laboratoires de recherche des instances ECS (Elastic Cloud Server), des
-réseaux VPC (Virtual Private Cloud), des adresses IP élastiques (EIP) et du stockage
-objet~\cite{hcs_docs}.
+HCS reprend les services d'un cloud public, mais les installe dans le centre de
+données du client. Ce choix répond à une exigence fréquente des administrations : les
+données de recherche ne doivent pas quitter le territoire ni l'infrastructure de
+l'établissement. Sur l'instance du MESRS (\textit{mesrscloud.rnu.tn}), nous avons
+principalement manipulé quatre types de ressources : les serveurs virtuels
+(ECS), les réseaux privés (VPC), les adresses IP publiques (EIP) et les
+disques~\cite{hcs_docs}.
 
-HCS expose des API compatibles OpenStack, et Huawei distribue un fournisseur Terraform
-officiel (\texttt{huaweicloud/hcs}) permettant la gestion en infrastructure as code
-de toutes les ressources cloud~\cite{hcs_terraform_provider}.
+Pour piloter ces ressources par programme, HCS propose des API proches de celles
+d'OpenStack et un fournisseur Terraform dédié, \texttt{huaweicloud/hcs}. C'est ce
+fournisseur que la plateforme utilise pour créer et supprimer les machines sans
+passer par la console~\cite{hcs_terraform_provider}.
 
 \subsection{Contexte du Stage}
 
@@ -74,13 +161,221 @@ quota) ou de sous-provisionnement (performances dégradées).
 La problématique adressée par ce projet peut être formulée comme suit :
 
 \begin{quote}
-\textit{« Comment une plateforme web en libre-service peut-elle permettre aux
+\textit{\og{} Comment une plateforme web en libre-service peut-elle permettre aux
 utilisateurs académiques du cloud HCS MESRS de provisionner et gérer de façon
 autonome des machines virtuelles et des clusters Kubernetes, avec intégration du
 paiement, recommandation IA de configuration, suivi en temps réel du provisionnement
 et supervision automatisée --- tout en opérant dans les contraintes de quota de
-ressources de l'environnement HCS partagé ? »}
+ressources de l'environnement HCS partagé ? \fg{}}
 \end{quote}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Concepts de Base}
+% ─────────────────────────────────────────────────────────────────────────────
+
+Le projet mobilise plusieurs notions --- cloud, virtualisation, conteneurs,
+Infrastructure as Code et intelligence artificielle --- qui reviennent dans tous les
+chapitres. Cette section les présente brièvement, en précisant à chaque fois la
+façon dont elles interviennent dans VM Marketplace.
+
+\subsection{Cloud Computing}
+
+Le NIST décrit le cloud computing comme une manière de consommer des ressources
+informatiques mutualisées (calcul, stockage, réseau, logiciels) à travers le réseau,
+au moment où on en a besoin, et de les rendre dès qu'on n'en a plus
+l'usage~\cite{nist_cloud}. Ce document de référence retient cinq propriétés qu'un
+service doit posséder pour être qualifié de cloud. Nous les reprenons ci-dessous
+en indiquant leur traduction concrète dans notre contexte :
+
+\begin{itemize}
+  \item \textbf{Libre-service à la demande :} l'utilisateur crée lui-même sa
+        machine. Au MESRS, cette propriété manquait --- chaque VM passait par un
+        administrateur --- et c'est elle que VM Marketplace vient apporter ;
+  \item \textbf{Accès réseau étendu :} un simple navigateur suffit pour configurer,
+        utiliser et superviser une machine depuis n'importe quelle université ;
+  \item \textbf{Mutualisation :} les serveurs physiques du data center HCS sont
+        partagés entre toutes les institutions, d'où l'existence de quotas (EIP,
+        vCPU) qui ont fortement contraint nos choix ;
+  \item \textbf{Élasticité :} une machine ou un cluster peut être créé puis supprimé
+        en quelques minutes, sans engagement matériel ;
+  \item \textbf{Mesure du service :} la consommation est connue et peut être
+        facturée --- ce qui justifie l'étape de paiement de la plateforme.
+\end{itemize}
+
+\paragraph{Modèles de service.}
+Selon la part de la pile technique laissée au client, on parle d'IaaS, de PaaS ou de
+SaaS (figure~\ref{fig:cloud_models}) :
+\begin{itemize}
+  \item \textbf{IaaS (Infrastructure as a Service) :} le client reçoit des machines,
+        des disques et des réseaux, puis installe lui-même son système et ses
+        logiciels. C'est le niveau auquel se situent HCS et notre plateforme ;
+  \item \textbf{PaaS (Platform as a Service) :} le système et l'environnement
+        d'exécution sont fournis ; le client n'apporte que son application ;
+  \item \textbf{SaaS (Software as a Service) :} le client utilise directement un
+        logiciel prêt à l'emploi, sans rien installer.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={rectangle, draw, minimum width=3.0cm, minimum height=0.6cm, font=\scriptsize},
+  usr/.style={layer, fill=green!30},
+  prov/.style={layer, fill=blue!25},
+]
+  \foreach \col/\x/\nown in {Sur site/0/9, IaaS/3.6/5, PaaS/7.2/2, SaaS/10.8/0}{
+    \node[font=\small\bfseries] at (\x,0.6) {\col};
+    \foreach \lbl/\k in {Applications/0, Données/1, Exécution/2, Intergiciel/3,
+        Système d'exploitation/4, Virtualisation/5, Serveurs/6, Stockage/7, Réseau/8}{
+      \pgfmathtruncatemacro{\own}{(\k < \nown) ? 1 : 0}
+      \ifnum\own=1
+        \node[usr] at (\x,-0.65*\k) {\lbl};
+      \else
+        \node[prov] at (\x,-0.65*\k) {\lbl};
+      \fi
+    }
+  }
+  \node[usr, minimum width=0.6cm, label={[font=\scriptsize]right:géré par l'utilisateur}] at (2.4,-6.6) {};
+  \node[prov, minimum width=0.6cm, label={[font=\scriptsize]right:géré par le fournisseur}] at (7.0,-6.6) {};
+\end{tikzpicture}}
+\caption{Répartition des responsabilités selon le modèle de service cloud}
+\label{fig:cloud_models}
+\end{figure}
+
+\paragraph{Modèles de déploiement.}
+Un second critère porte sur le propriétaire des serveurs et sur le public autorisé
+à s'en servir. N'importe quelle entreprise peut ouvrir un compte sur AWS ou sur
+Huawei Cloud : ce sont des offres \textbf{publiques}. Un cloud \textbf{privé}, lui,
+ne sert qu'une organisation ; s'il est mutualisé entre plusieurs structures aux
+besoins voisins, il devient \textbf{communautaire}, et une infrastructure qui mêle
+ces formules est qualifiée d'\textbf{hybride}. L'instance HCS du MESRS appartient à la deuxième famille : elle est
+installée dans un centre de données national et réservée aux établissements
+d'enseignement supérieur et de recherche.
+
+\subsection{Virtualisation et Machines Virtuelles}
+
+Chaque VM créée par notre plateforme est en réalité un ordinateur simulé. Un
+logiciel appelé \textbf{hyperviseur}, installé sur le serveur physique, en partage
+les cœurs, la RAM, le stockage et le réseau ; chaque part forme une
+\textbf{machine virtuelle} dotée de son propre système, isolée de ses voisines. Dans un centre de données comme celui de HCS, l'hyperviseur tourne
+directement sur le matériel (type~1) ; les logiciels de virtualisation installés
+sur un poste de travail, eux, tournent au-dessus d'un système existant (type~2).
+HCS emploie son propre vocabulaire : une VM y est un \textbf{ECS}
+(\textit{Elastic Cloud Server}), et sa taille (nombre de vCPU et quantité de
+mémoire) est fixée par un \textbf{flavor}, notion que l'on retrouve dans tout
+l'assistant de création.
+
+\subsection{Conteneurs et Kubernetes}
+
+Le Sprint~3 ne crée plus des VM isolées mais des clusters destinés à faire tourner
+des \textbf{conteneurs}. Un conteneur regroupe une application et ce dont elle a
+besoin pour fonctionner, mais réutilise le noyau de la machine qui l'héberge au lieu
+d'embarquer un système complet. Il est donc beaucoup plus léger qu'une VM et démarre
+presque instantanément, tout en se comportant de la même façon d'un environnement à
+l'autre. La figure~\ref{fig:vm_vs_container} met les deux architectures côte à côte.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  blk/.style={rectangle, draw, minimum height=0.55cm, align=center, font=\scriptsize},
+]
+  % VM
+  \node[font=\small\bfseries] at (2.4,3.9) {Machines virtuelles};
+  \foreach \i/\x in {1/0.8,2/2.4,3/4.0}{
+    \node[blk, fill=green!12, minimum width=1.4cm] at (\x,3.2) {App \i};
+    \node[blk, fill=green!6, minimum width=1.4cm] at (\x,2.6) {Bins/Libs};
+    \node[blk, fill=orange!15, minimum width=1.4cm] at (\x,2.0) {OS invité};
+  }
+  \node[blk, fill=blue!12, minimum width=4.6cm] at (2.4,1.35) {Hyperviseur};
+  \node[blk, fill=gray!15, minimum width=4.6cm] at (2.4,0.7) {Matériel};
+  % Conteneurs
+  \node[font=\small\bfseries] at (9.0,3.9) {Conteneurs};
+  \foreach \i/\x in {1/7.4,2/9.0,3/10.6}{
+    \node[blk, fill=green!12, minimum width=1.4cm] at (\x,3.2) {App \i};
+    \node[blk, fill=green!6, minimum width=1.4cm] at (\x,2.6) {Bins/Libs};
+  }
+  \node[blk, fill=purple!12, minimum width=4.6cm] at (9.0,2.0) {Moteur de conteneurs};
+  \node[blk, fill=orange!15, minimum width=4.6cm] at (9.0,1.35) {Système d'exploitation hôte};
+  \node[blk, fill=gray!15, minimum width=4.6cm] at (9.0,0.7) {Matériel};
+\end{tikzpicture}
+\caption{Empilement logiciel d'une VM et d'un conteneur}
+\label{fig:vm_vs_container}
+\end{figure}
+
+Dès que les conteneurs se comptent par dizaines, il faut un outil pour décider sur
+quelle machine lancer chacun, le relancer s'il s'arrête et l'exposer sur le réseau.
+C'est le rôle de \textbf{Kubernetes}~\cite{kubernetes_book}. Dans un cluster, un ou
+plusieurs nœuds \textbf{maîtres} hébergent les composants de pilotage (serveur API,
+ordonnanceur, base \texttt{etcd}) et des nœuds \textbf{workers} exécutent les
+conteneurs, regroupés en \textit{pods}. L'utilisateur administre le tout à distance
+avec la commande \texttt{kubectl}, à partir d'un fichier \textbf{kubeconfig} --- celui
+que notre tableau de bord permet de télécharger. Parmi les distributions disponibles,
+nous avons retenu \textbf{k3s}~\cite{k3s_docs} : un Kubernetes conforme mais livré
+en un seul exécutable, bien adapté aux petites VM d'un quota académique.
+
+\subsection{Infrastructure as Code}
+
+Créer une machine depuis la console HCS demande une dizaine de clics ; le faire
+pour chaque demande d'utilisateur n'est pas envisageable. L'\textbf{Infrastructure
+as Code} (IaC) remplace ces manipulations par des fichiers texte qui décrivent les
+ressources voulues, et qu'un outil se charge d'appliquer~\cite{terraform_book}. Le
+même fichier produit toujours le même résultat, peut être relu et versionné comme du
+code. Nous utilisons \textbf{Terraform} : on y écrit, en langage HCL, l'état final
+souhaité (une VM, son disque, son adresse IP) et l'outil détermine lui-même les
+appels d'API à effectuer. Les ressources créées sont consignées dans un
+\textbf{fichier d'état} ; c'est grâce à lui que la plateforme peut plus tard
+supprimer exactement ce qu'elle a créé. La figure~\ref{fig:terraform_workflow}
+montre l'enchaînement des commandes.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={rectangle, draw, rounded corners=4pt, minimum width=2.6cm,
+             minimum height=1.1cm, align=center, font=\scriptsize},
+  arr/.style={-{Stealth}, thick},
+]
+  \node[st, fill=gray!12]   (w) at (0,0)    {\textbf{Écrire}\\fichiers \texttt{.tf}};
+  \node[st, fill=blue!10]   (i) at (3.4,0)  {\textbf{init}\\téléchargement\\du fournisseur};
+  \node[st, fill=yellow!15] (p) at (6.8,0)  {\textbf{plan}\\calcul des\\changements};
+  \node[st, fill=green!12]  (a) at (10.2,0) {\textbf{apply}\\création des\\ressources};
+  \node[st, fill=red!10]    (d) at (13.6,0) {\textbf{destroy}\\suppression des\\ressources};
+  \node[st, fill=orange!12, minimum width=3.4cm] (s) at (10.2,-2.2) {Fichier d'état\\\texttt{terraform.tfstate}};
+  \node[st, ellipse, fill=blue!6] (c) at (6.8,-2.2) {API du cloud\\(HCS)};
+  \draw[arr] (w) -- (i);
+  \draw[arr] (i) -- (p);
+  \draw[arr] (p) -- (a);
+  \draw[arr] (a) -- (d);
+  \draw[arr] (a) -- (s);
+  \draw[arr] (a) -- (c);
+  \draw[arr, dashed] (s) -| (d);
+\end{tikzpicture}}
+\caption{Cycle d'utilisation de Terraform}
+\label{fig:terraform_workflow}
+\end{figure}
+
+\subsection{Grands Modèles de Langage et Apprentissage Automatique}
+
+Le moteur de recommandation combine deux familles de techniques d'intelligence
+artificielle.
+
+La première est le \textbf{grand modèle de langage} (LLM). Un tel modèle a appris,
+sur d'énormes quantités de texte, à prédire la suite d'une phrase ; il en retire une
+capacité générale à comprendre et à produire du langage. Si on lui donne des
+consignes précises (le \textit{prompt}), il peut transformer une phrase libre comme
+« une plateforme pour 500 étudiants » en un objet structuré que le programme sait
+traiter. Nous utilisons pour cela \textbf{Llama~3.1}~\cite{llama31}, un modèle
+ouvert, servi sur nos propres machines par \textbf{Ollama}~\cite{ollama_docs} : les
+descriptions saisies par les chercheurs ne sortent donc jamais de l'infrastructure.
+
+La seconde est l'\textbf{apprentissage supervisé}. On fournit au programme des
+exemples dont on connaît déjà la bonne réponse --- ici, des besoins associés au
+profil de VM qui leur convient --- et il en déduit une règle applicable à de nouveaux
+cas ; quand la réponse est une catégorie, on parle de \textbf{classification}. Notre
+classifieur repose sur le \textbf{Gradient Boosting}~\cite{friedman_gbm}, qui
+assemble une suite d'arbres de décision, chaque nouvel arbre corrigeant les erreurs
+des précédents. Cette méthode donne de bons résultats sur des tableaux de données de
+petite taille comme le nôtre.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Étude de l'Existant}
@@ -88,31 +383,35 @@ ressources de l'environnement HCS partagé ? »}
 
 \subsection{Présentation des Solutions Candidates}
 
-Plusieurs plateformes existantes abordent la problématique du libre-service cloud.
-Nous avons étudié quatre solutions représentatives pour identifier leurs capacités
-et leurs limites dans le contexte de l'environnement HCS MESRS.
+Avant de développer notre propre portail, nous avons vérifié si un outil existant
+pouvait répondre au besoin du MESRS. Quatre produits ont été retenus pour cette
+analyse : deux solutions open source fréquemment rencontrées dans les universités et
+deux offres commerciales de référence.
 
-\paragraph{OpenStack Horizon.}
-Horizon est le tableau de bord web officiel d'OpenStack~\cite{horizon_docs}.
-Il offre une interface de libre-service complète pour lancer des instances, gérer des
-réseaux et configurer des groupes de sécurité. HCS étant compatible OpenStack, Horizon
-pourrait théoriquement être déployé face aux API MESRS.
+\logoline{\logoOpenStack[1.6cm]}{OpenStack Horizon}
+Horizon (\lastlogo) est l'interface web fournie avec OpenStack~\cite{horizon_docs}.
+Un utilisateur peut y démarrer des instances, créer des réseaux ou modifier des
+règles de pare-feu. Comme les API de HCS ressemblent à celles d'OpenStack, c'était
+le candidat le plus naturel ; mais il n'est compatible qu'en partie et ne propose ni
+paiement, ni aide au choix de configuration.
 
-\paragraph{Proxmox VE.}
-Proxmox Virtual Environment est une plateforme open source de gestion d'hyperviseur
-qui propose une interface web intégrée pour la gestion du cycle de vie des VM et
-conteneurs~\cite{proxmox_docs}. Elle est largement utilisée dans les établissements
-d'enseignement pour les environnements de laboratoire.
+\logoline{\logoProxmox[1.6cm]}{Proxmox VE}
+Proxmox VE (\lastlogo) est un hyperviseur open source livré avec sa propre console
+web, qui permet de créer et d'administrer VM et conteneurs~\cite{proxmox_docs}. On
+le trouve souvent dans les salles de travaux pratiques. Il gère cependant ses propres
+serveurs et ne peut pas piloter une infrastructure HCS existante.
 
-\paragraph{VMware Cloud Director.}
-VMware Cloud Director propose un portail cloud multi-tenant pour l'infrastructure
-vSphere~\cite{vmware_vcd}. Il offre des capacités de libre-service étendues incluant
-les modèles de VM, la configuration réseau et la facturation.
+\logoline{\logoVMware[1.6cm]}{VMware Cloud Director}
+VMware Cloud Director (\lastlogo) permet à un fournisseur de proposer à plusieurs
+clients un portail cloud au-dessus d'un socle vSphere~\cite{vmware_vcd}. Il offre des
+catalogues de VM, la gestion des réseaux et la facturation, mais il est payant et lié
+à l'écosystème VMware.
 
-\paragraph{AWS Management Console.}
-La console de gestion AWS est la référence de facto des portails de libre-service
-cloud~\cite{aws_console}. Elle propose une interface riche et intuitive pour tous
-les services AWS incluant EC2, EKS et IAM.
+\logoline{\logoAWS[1.6cm]}{AWS Management Console}
+La console AWS (\lastlogo) sert souvent de modèle aux portails cloud~\cite{aws_console}.
+Elle donne accès à l'ensemble des services d'Amazon (EC2 pour les VM, EKS pour
+Kubernetes, IAM pour les droits), mais uniquement sur le cloud public d'Amazon,
+ce qui la rend inutilisable pour des données qui doivent rester au MESRS.
 
 \subsection{Analyse Comparative}
 
@@ -215,6 +514,7 @@ figure~\ref{fig:highlevel_arch}.
 
 \begin{figure}[H]
   \centering
+  \resizebox{\linewidth}{!}{%
   \begin{tikzpicture}[
     node distance=1.5cm and 2.5cm,
     box/.style={rectangle, draw, rounded corners=4pt, minimum width=3.5cm,
@@ -234,7 +534,7 @@ figure~\ref{fig:highlevel_arch}.
     \draw[arr] (be) -- node[above,font=\scriptsize]{Appels API} (hcs);
     \draw[arr] (be) -- node[right,font=\scriptsize]{sous-processus} (tf);
     \draw[arr] (tf) -- (hcs);
-  \end{tikzpicture}
+  \end{tikzpicture}}
   \caption{Architecture générale de VM Marketplace}
   \label{fig:highlevel_arch}
 \end{figure}
@@ -262,27 +562,107 @@ Adaptabilité au changement     & Faible   & Faible   & Élevée \\
 Livraison de valeur précoce    & Faible   & Faible   & Élevée \\
 Adapté au développeur solo     & Oui      & Oui      & Oui \\
 Gestion des inconnues externes & Faible   & Faible   & Élevée \\
-Charge documentaire            & Élevée   & Élevée   & Modérée \\
-Validation intégrée            & En fin   & Parallèle & À chaque sprint \\
+Documents à produire           & Nombreux & Nombreux & Limités \\
+Moment des vérifications       & Après le code & Par niveau & Fin de chaque sprint \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Méthodologie Retenue : Agile Itératif}
+\subsection{Méthodologie Retenue : Scrum}
 
 Compte tenu des nombreuses contraintes imprévues de l'environnement HCS (limitations
 de quota, politiques d'authentification SSH, règles de transfert réseau au niveau de
 l'hyperviseur), une approche de planification rigide aurait été inadaptée. Nous avons
-adopté une approche \textbf{Agile itérative} organisée en trois sprints, chacun livrant
-une tranche verticale fonctionnelle de la plateforme :
+donc adopté le cadre agile \textbf{Scrum}~\cite{scrum_guide}.
+
+\paragraph{Principe.}
+Avec Scrum, le travail n'est pas planifié d'un bloc pour six mois : il avance par
+\textbf{sprints}, des cycles de même durée qui ne dépassent pas quatre semaines. Au
+début de chaque cycle (\textit{Sprint Planning}), on choisit dans la liste globale
+des besoins --- le backlog produit --- ce qui sera réalisé pendant le sprint. Un
+point très court a lieu chaque jour (\textit{Daily Scrum}) pour faire le point sur
+l'avancement et les blocages. À la fin du cycle, le résultat est montré à
+l'encadrement (\textit{Sprint Review}), puis on se demande ce qui doit changer dans
+la manière de travailler (\textit{Sprint Retrospective}) avant d'entamer le cycle
+suivant. Dans notre cas, ce fonctionnement nous a permis d'intégrer au fil de l'eau
+les contraintes HCS découvertes en cours de route. La figure~\ref{fig:scrum}
+schématise ce cycle.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  art/.style={rectangle, draw, rounded corners=3pt, fill=blue!8, minimum width=2.6cm,
+              minimum height=1.1cm, align=center},
+  evt/.style={rectangle, draw, rounded corners=3pt, fill=orange!12, minimum width=2.6cm,
+              minimum height=0.9cm, align=center},
+  arr/.style={-{Stealth}, thick},
+]
+  % Backlog produit (pile de cartes)
+  \foreach \d in {0.16,0.08}{
+    \node[art, fill=blue!4] at (\d,\d) {};
+  }
+  \node[art] (pb) at (0,0) {Backlog\\produit};
+
+  \node[evt] (plan) at (3.6,0)  {Sprint\\Planning};
+
+  \foreach \d in {0.16,0.08}{
+    \node[art, fill=blue!4] at (7.2+\d,\d) {};
+  }
+  \node[art] (sb) at (7.2,0) {Backlog\\du sprint};
+
+  % Cycle du sprint
+  \draw[arr, line width=1.4pt, green!50!black]
+    (11.1,0.9) arc[start angle=90, end angle=-240, radius=0.9];
+  \node[align=center, font=\small\bfseries] at (11.1,0) {Sprint\\{\scriptsize $\leq$ 4 sem.}};
+  % Daily Scrum
+  \draw[arr, green!50!black] (11.75,0.95) arc[start angle=200, end angle=-120, radius=0.32];
+  \node[font=\scriptsize, align=center, anchor=west] at (12.45,1.1) {Daily Scrum\\{\tiny (24 h)}};
+
+  \node[art, fill=green!12] (inc) at (11.1,-2.6) {Incrément\\du produit};
+  \node[evt] (rev) at (7.2,-2.6) {Sprint Review};
+  \node[evt] (retro) at (3.6,-2.6) {Rétrospective};
+
+  \draw[arr] (pb) -- (plan);
+  \draw[arr] (plan) -- (sb);
+  \draw[arr] (sb) -- (10.15,0);
+  \draw[arr] (11.1,-0.95) -- (inc);
+  \draw[arr] (inc) -- (rev);
+  \draw[arr] (rev) -- (retro);
+  \draw[arr, dashed] (retro) -| node[pos=0.25, below, font=\scriptsize]{sprint suivant} (pb);
+\end{tikzpicture}
+\caption{Déroulement d'un sprint Scrum, de la planification à la rétrospective}
+\label{fig:scrum}
+\end{figure}
+
+\paragraph{Rôles Scrum.}
+Scrum définit trois rôles. Comme l'équipe se limitait ici à une seule développeuse,
+nous les avons adaptés à l'organisation du stage :
+\begin{itemize}
+  \item \textbf{Product Owner :} l'encadrant chez Huawei Tunisie, proche du client
+        MESRS, qui décidait des fonctionnalités à traiter en premier ;
+  \item \textbf{Scrum Master :} l'encadrante à l'ESPRIT, qui veillait au respect de
+        la démarche et aidait à lever les blocages ;
+  \item \textbf{Équipe de développement :} la stagiaire, qui a réalisé l'ensemble du
+        travail technique, de la maquette jusqu'aux déploiements réels.
+\end{itemize}
+
+\paragraph{Les quatre sprints.}
+Le stage a été rythmé par quatre itérations de quatre semaines ; à la fin de
+chacune, une partie de la plateforme était utilisable :
 
 \begin{itemize}
-  \item \textbf{Sprint 1 :} Authentification utilisateur, assistant de configuration
-        de VM, provisionnement Terraform, intégration du paiement Stripe.
-  \item \textbf{Sprint 2 :} Moteur de recommandation IA, terminal SSH dans le
-        navigateur, installation de la supervision Netdata.
-  \item \textbf{Sprint 3 :} Provisionnement de clusters Kubernetes avec solution
-        réseau complète pour les nœuds workers privés.
+  \item \textbf{Sprint 0 :} comprendre le besoin avant de coder --- qui utilise la
+        plateforme, ce qu'elle doit faire, dans quelles conditions, avec quelle
+        architecture et quels outils.
+  \item \textbf{Sprint 1 :} créer un compte, composer une VM, la payer et la voir
+        apparaître sur HCS grâce à Terraform.
+  \item \textbf{Sprint 2 :} aider au choix de la VM par l'IA, ouvrir un terminal
+        depuis le navigateur, afficher les métriques Netdata et proposer des modèles
+        prêts à l'emploi.
+  \item \textbf{Sprint 3 :} déployer des clusters k3s dont les workers n'ont pas
+        d'IP publique, s'y connecter en SSH et les rattacher au contrôleur
+        d'autoguérison.
 \end{itemize}
 
 Chaque sprint a livré un ensemble de fonctionnalités démontrable et testable. Les
@@ -292,48 +672,49 @@ ont été traités au sein du sprint par itération rapide.
 
 \subsection{Planification du Projet}
 
-La figure~\ref{fig:gantt} présente le diagramme de Gantt du projet sur six mois.
+La figure~\ref{fig:gantt} présente le diagramme de Gantt du projet sur les six mois du
+stage, de février à juillet 2026 (24 semaines). Outre les quatre sprints, la planification comprend une phase
+initiale d'immersion et de formation, une phase de tests et de validation, ainsi que
+la rédaction du rapport.
 
+% Diagramme de Gantt : chaque tâche = {libellé}{semaine de début}{semaine de fin}{couleur}
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}
-  \begin{axis}[
-    xbar,
-    y dir=reverse,
-    xlabel={Semaines},
-    ytick=data,
-    yticklabels={
-      {Sprint 1 : Auth \& Prov. VM},
-      {Sprint 1 : Intégration paiement},
-      {Sprint 1 : Tableau de bord},
-      {Sprint 2 : Moteur IA},
-      {Sprint 2 : Terminal SSH},
-      {Sprint 2 : Supervision Netdata},
-      {Sprint 3 : Conception K8s},
-      {Sprint 3 : Impl. K8s},
-      {Sprint 3 : Solution réseau},
-      {Sprint 3 : Validation},
-      {Rédaction du rapport}
-    },
-    xmin=0, xmax=26,
-    bar width=6pt,
-    width=\linewidth,
-    height=7.5cm,
-    enlarge y limits=0.08,
-    tick label style={font=\scriptsize},
-    label style={font=\small},
-  ]
-  \addplot coordinates {
-    (0,0) (4,1) (8,2) (10,3) (12,4) (14,5) (16,6) (18,7) (21,8) (22,9) (20,10)
-  };
-  \addplot coordinates {
-    (4,0) (8,1) (10,2) (12,3) (14,4) (16,5) (18,6) (22,7) (24,8) (26,9) (26,10)
-  };
-  \legend{Début, Fin}
-  \end{axis}
-\end{tikzpicture}
-\caption{Diagramme de Gantt --- planification du projet VM Marketplace
-([TODO : ajuster les numéros de semaines selon la date de début réelle du stage])}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=0.52cm, y=0.75cm, font=\small]
+  \def\nweeks{24}
+  % En-tête : mois
+  \foreach \m [count=\i from 0] in {Février 2026, Mars 2026, Avril 2026, Mai 2026, Juin 2026, Juillet 2026}{
+    \draw[fill=gray!15] (4*\i,0) rectangle ++(4,0.8);
+    \node[font=\scriptsize\bfseries] at (4*\i+2,0.4) {\m};
+  }
+  % En-tête : semaines
+  \foreach \w in {1,...,24}{
+    \draw[fill=gray!5] (\w-1,-0.6) rectangle ++(1,0.6);
+    \node[font=\tiny] at (\w-0.5,-0.3) {S\w};
+  }
+  % Tâches
+  \foreach \lbl/\s/\e/\c [count=\r] in {
+      {Immersion et formation (HCS, Terraform)}/1/2/gray,
+      {Sprint 0 : Analyse et spécification des besoins}/3/6/violet,
+      {Sprint 1 : Authentification, VM et paiement}/7/10/blue,
+      {Sprint 2 : IA, terminal SSH et supervision}/11/14/teal,
+      {Sprint 3 : Clusters k3s et autoguérison}/15/18/orange,
+      {Tests et validation}/19/21/red,
+      {Rédaction du rapport}/17/24/brown}{
+    \pgfmathsetmacro{\y}{-0.6-\r}
+    \draw[gray!30] (0,\y) -- (\nweeks,\y);
+    \node[anchor=east, font=\footnotesize] at (-0.3,\y+0.5) {\lbl};
+    \fill[\c!60, rounded corners=2pt] (\s-1,\y+0.2) rectangle (\e,\y+0.8);
+    \node[font=\tiny, text=white] at ({(\s-1+\e)/2},\y+0.5) {\pgfmathparse{int(\e-\s+1)}\pgfmathresult\ sem.};
+  }
+  % Grille verticale par mois
+  \foreach \i in {0,4,...,24}{
+    \draw[gray!50] (\i,0.8) -- (\i,-7.6);
+  }
+  \draw (0,-7.6) rectangle (\nweeks,0.8);
+\end{tikzpicture}}
+\caption{Calendrier du stage (février--juillet 2026) sous forme de diagramme de Gantt}
 \label{fig:gantt}
 \end{figure}
 
@@ -343,7 +724,7 @@ La figure~\ref{fig:gantt} présente le diagramme de Gantt du projet sur six mois
 
 Ce chapitre a situé VM Marketplace dans l'écosystème cloud académique du MESRS,
 identifié les lacunes des solutions existantes et défini le périmètre de la plateforme
-proposée. La méthodologie Agile itérative, organisée en trois sprints ciblés, a été
-choisie pour gérer les contraintes imprévisibles de l'environnement HCS de production.
-Le chapitre suivant formalise les besoins fonctionnels et non fonctionnels, et
-établit l'architecture technique de la solution.
+proposée. La méthodologie Scrum, organisée en quatre sprints de quatre semaines, a
+été choisie pour gérer les contraintes imprévisibles de l'environnement HCS de
+production. Le chapitre suivant présente le Sprint~0, consacré à l'analyse et à la
+spécification des besoins ainsi qu'à l'architecture technique de la solution.

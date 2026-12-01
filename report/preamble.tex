@@ -1,9 +1,17 @@
 \documentclass[12pt,a4paper,twoside]{report}
 
 % ─── Fonts: Times New Roman equivalent ───────────────────────────────────────
-\usepackage[T1]{fontenc}
-\usepackage{tgtermes}
-\usepackage[utf8]{inputenc}
+% Le rapport est compilé avec LuaLaTeX : la police doit être chargée via fontspec
+% (OpenType), sinon les caractères comme « œ » disparaissent (« nœuds » -> « nuds »).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{tgtermes}
+\else
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+\fi
 \usepackage[french]{babel}
 
 % ─── Page layout ─────────────────────────────────────────────────────────────
@@ -14,6 +22,8 @@
 \justifying
 \setlength{\parindent}{0.5cm}
 \setlength{\parskip}{0pt}
+% Évite les grands blancs verticaux quand une figure [H] passe à la page suivante
+\raggedbottom
 
 % ─── Headers and footers ─────────────────────────────────────────────────────
 \usepackage{fancyhdr}
@@ -67,7 +77,7 @@
 
 % ─── Diagrams ────────────────────────────────────────────────────────────────
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
+\usetikzlibrary{shapes.geometric, shapes.multipart, arrows.meta, positioning, fit, calc, backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -119,3 +129,142 @@
       \textit{[Screenshot: #2]}\vspace{1.5cm}}}
   \end{center}
 }
+
+% ─── Capture d'écran (image si présente, sinon cadre indiquant le fichier) ───
+% \screenshot[largeur]{fichier.png}{légende}{label}
+% Il suffit de déposer fichier.png dans assets/screenshots/ puis de recompiler.
+\newcommand{\screenshot}[4][\linewidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{assets/screenshots/#2}{%
+      \includegraphics[width=#1,height=0.55\textheight,keepaspectratio]{assets/screenshots/#2}%
+    }{%
+      \fbox{\parbox{0.85\linewidth}{\centering\vspace{1.2cm}%
+        {\color{red}\textbf{Capture manquante :} \texttt{assets/screenshots/#2}}\vspace{1.2cm}}}%
+    }
+    \caption{#3}
+    \label{#4}
+  \end{figure}
+}
+
+% \subscreenshot[largeur]{fichier.png}{sous-légende} --- à utiliser dans une figure
+\newcommand{\subscreenshot}[3][0.48\linewidth]{%
+  \begin{subfigure}[t]{#1}
+    \centering
+    \IfFileExists{assets/screenshots/#2}{%
+      \includegraphics[width=\linewidth]{assets/screenshots/#2}%
+    }{%
+      \fbox{\parbox{0.92\linewidth}{\centering\vspace{0.8cm}%
+        {\color{red}\scriptsize\textbf{Capture manquante :}\\\texttt{#2}}\vspace{0.8cm}}}%
+    }
+    \caption{#3}
+  \end{subfigure}%
+}
+
+% ─── Logos des technologies (tracés vectoriels simple-icons) ─────────────────
+\input{assets/logos/logos}
+% Pastille de remplacement pour les outils sans logo disponible
+\newcommand{\logoText}[2][1cm]{%
+  \tikz[baseline={([yshift=-0.5ex]current bounding box.center)}]
+    \node[draw=gray!70, fill=gray!10, rounded corners=3pt, minimum size=#1,
+          inner sep=0pt, font=\footnotesize\bfseries\sffamily, text=black!70] {#2};}
+
+% Titre de groupe de technologies (sur sa propre ligne)
+\newcommand{\techgroup}[1]{\par\medskip\noindent{\bfseries\itshape #1}\par\smallskip}
+
+% \techentry{logo}{Nom}{Description}
+% Logo centré sur sa propre ligne, nom en dessous, puis description
+% ─── Coupure des noms de code longs en fin de ligne ─────────────────────────
+% Autorise un retour à la ligne après « _ » et « / » dans le texte (chemins,
+% noms de fonctions en \texttt) pour éviter les débordements dans la marge.
+\DeclareRobustCommand{\_}{\textunderscore\allowbreak}
+\newcommand{\brsl}{/\allowbreak}% « / » avec coupure possible
+\setlength{\emergencystretch}{2.5em}
+
+% Chaque logo est une figure numérotée, étiquetée automatiquement (logo:N)
+% et citée dans le texte qui suit (exigence du guide Esprit).
+\newcounter{logoref}
+\newcommand{\lastlogo}{figure~\ref{logo:\thelogoref}}
+\newcommand{\techentry}[3]{%
+  \stepcounter{logoref}%
+  \begin{figure}[H]
+    \captionsetup{list=no}%
+    \centering
+    #1
+    \caption{Logo de #2}\label{logo:\thelogoref}
+  \end{figure}
+  \vspace{-0.6em}
+  \noindent\textbf{#2} (\lastlogo) --- #3\par\medskip
+}
+
+% Logo d'une solution existante ; le texte qui suit cite \lastlogo
+\newcommand{\logoline}[2]{%
+  \stepcounter{logoref}%
+  \begin{figure}[H]
+    \captionsetup{list=no}%
+    \centering
+    #1
+    \caption{Logo de #2}\label{logo:\thelogoref}
+  \end{figure}
+}
+
+% ─── Styles UML (cas d'utilisation, séquence, activité, états) ───────────────
+\tikzset{
+  ucactorpic/.pic={
+    \draw[thick] (0,1.02) circle (0.17);
+    \draw[thick] (0,0.85) -- (0,0.38);
+    \draw[thick] (-0.3,0.7) -- (0.3,0.7);
+    \draw[thick] (0,0.38) -- (-0.25,0) (0,0.38) -- (0.25,0);
+  },
+  ucase/.style={ellipse, draw, fill=yellow!8, minimum width=3.6cm,
+                minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt},
+  ucrel/.style={-{Stealth}, dashed, thin},
+  ucsys/.style={draw, thick, rounded corners=2pt},
+  ucstereo/.style={font=\tiny, fill=white, inner sep=1pt},
+  % séquence
+  seqobj/.style={rectangle, draw, fill=blue!8, minimum width=2.3cm,
+                 minimum height=0.75cm, align=center, font=\small\bfseries},
+  seqmsg/.style={-{Stealth}, thick},
+  seqret/.style={-{Stealth[open]}, dashed},
+  seqlbl/.style={font=\scriptsize, above, align=center},
+  seqfrag/.style={draw, thin, gray!70!black},
+  % activité / états
+  actstep/.style={rectangle, draw, rounded corners=6pt, fill=green!8,
+                  minimum width=3.6cm, minimum height=0.75cm, align=center, font=\scriptsize},
+  actdec/.style={diamond, draw, fill=orange!12, aspect=1.6, inner sep=1pt, font=\tiny, align=center},
+  actinit/.style={circle, fill=black, minimum size=0.35cm, inner sep=0pt},
+  actfinal/.style={circle, draw, double, double distance=1.2pt, fill=black,
+                   minimum size=0.32cm, inner sep=0pt},
+  actarr/.style={-{Stealth}, thick},
+  state/.style={rectangle, draw, rounded corners=8pt, fill=blue!8,
+                minimum width=2.6cm, minimum height=0.8cm, align=center, font=\scriptsize},
+}
+
+% \ucactor{nom}{(x,y)}{libellé} : acteur UML (bonhomme) ; le point (nom) sert aux liens
+\newcommand{\ucactor}[3]{%
+  \pic at #2 {ucactorpic};
+  \node[font=\scriptsize\bfseries, align=center, below=1pt] at #2 {#3};
+  \coordinate (#1) at ($#2+(0,0.6)$);
+}
+
+% Lignes de vie de diagramme de séquence : \seqlife{x}{longueur}
+\newcommand{\seqlife}[2]{\draw[dashed, gray] (#1,-0.4) -- (#1,-#2);}
+
+% Description textuelle d'un cas d'utilisation
+% \begin{ucdesc}{Légende}{label} Ligne & contenu \\ ... \end{ucdesc}
+\newenvironment{ucdesc}[2]{%
+  \begin{table}[H]\centering\small
+  \caption{#1}\label{#2}%
+  \renewcommand{\arraystretch}{1.3}%
+  \begin{tabular}{>{\bfseries\raggedright\arraybackslash}p{3.2cm}%
+                  >{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.2cm-4\tabcolsep\relax}}\toprule}
+ {\bottomrule\end{tabular}\end{table}}
+
+% Tableau de revue / rétrospective de sprint
+\newenvironment{retro}[2]{%
+  \begin{table}[H]\centering\small
+  \caption{#1}\label{#2}%
+  \renewcommand{\arraystretch}{1.3}%
+  \begin{tabular}{>{\bfseries\raggedright\arraybackslash}p{3.4cm}%
+                  >{\raggedright\arraybackslash}p{\dimexpr\linewidth-3.4cm-4\tabcolsep\relax}}\toprule}
+ {\bottomrule\end{tabular}\end{table}}

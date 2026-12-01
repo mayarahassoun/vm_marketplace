@@ -1,24 +1,23 @@
 \babel@toc {french}{}\relax 
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {1.1}{\ignorespaces Comparaison des solutions cloud en libre-service existantes}}{5}{table.caption.12}%
-\contentsline {table}{\numberline {1.2}{\ignorespaces Comparaison des méthodologies de développement}}{7}{table.caption.14}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces Fiche signalétique de Huawei Technologies}}{4}{table.caption.9}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Comparaison des solutions cloud en libre-service existantes}}{11}{table.caption.20}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Comparaison des méthodologies de développement}}{13}{table.caption.22}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Besoins non fonctionnels}}{11}{table.caption.16}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Backlog produit}}{14}{table.caption.19}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Environnement de développement}}{15}{table.caption.21}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Besoins non fonctionnels}}{18}{table.caption.28}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Backlog produit}}{20}{table.caption.31}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Environnement de développement}}{22}{table.caption.33}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Comparaison des systèmes de gestion de base de données candidats}}{25}{table.caption.44}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Backlog Sprint 1}}{18}{table.caption.22}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Backlog Sprint 2}}{22}{table.caption.30}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Backlog Sprint 3}}{24}{table.caption.32}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Backlog du Sprint 1}}{30}{table.caption.55}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Description textuelle du cas d'utilisation « Provisionner une VM »}}{32}{table.caption.57}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Environnement de test}}{32}{table.caption.43}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Résultats des tests d'authentification}}{33}{table.caption.44}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Résultats des tests de provisionnement de VM}}{35}{table.caption.45}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Résultats des tests de recommandation IA}}{36}{table.caption.46}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Résultats des tests du terminal SSH}}{37}{table.caption.47}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Résultats des tests du cluster k3s}}{39}{table.caption.48}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces Résultats des tests d'autoguérison et de synchronisation}}{41}{table.caption.50}%
-\contentsline {table}{\numberline {4.8}{\ignorespaces Évaluation des objectifs}}{42}{table.caption.51}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Backlog du Sprint 2}}{39}{table.caption.70}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Description textuelle du cas d'utilisation « Obtenir une recommandation IA »}}{41}{table.caption.72}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Configuration du modèle de classification}}{43}{table.caption.79}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Endpoints REST de VM Marketplace}}{50}{table.A.1}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces Backlog du Sprint 3}}{49}{table.caption.84}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Description textuelle du cas d'utilisation « Provisionner un cluster k3s »}}{51}{table.caption.86}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Comparaison entre kubeadm et k3s dans le contexte du projet}}{52}{table.caption.87}%
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Endpoints REST de VM Marketplace}}{67}{table.A.1}%

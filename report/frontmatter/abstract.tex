@@ -17,8 +17,8 @@ fonctionnalités clés comprennent : un assistant de configuration de VM en plus
 étapes avec suivi en temps réel via Server-Sent Events, un moteur de recommandation
 IA basé sur le modèle de langage Llama~3.1, un terminal SSH dans le navigateur,
 une installation automatisée de Netdata pour la supervision, un gestionnaire complet
-du cycle de vie des clusters k3s, un contrôleur d'autoguérison hub-spoke et des outils
-de synchronisation entre la base de données et l'état Terraform cloud.
+du cycle de vie des clusters k3s et l'intégration, en option, d'un contrôleur
+d'autoguérison hub-spoke.
 
 L'architecture repose sur trois services indépendants : un frontend Next.js, un backend
 FastAPI et un moteur d'inférence IA distinct. Le provisionnement d'infrastructure est
@@ -29,9 +29,9 @@ réseau de type \og{}maître-comme-passerelle-NAT\fg{} --- combinant
 --- a été conçu et validé afin de fournir aux nœuds workers un accès internet malgré
 les contraintes de quota d'EIP de l'environnement HCS partagé.
 
-La validation sur l'infrastructure HCS de production a confirmé le provisionnement
-complet de machines virtuelles et d'un cluster à deux nœuds sous k3s v1.31.4+k3s1,
-avec les deux nœuds en statut \texttt{Ready}.
+Les essais menés sur le cloud HCS réel ont abouti : des VM ont été créées de bout en
+bout, ainsi qu'un cluster k3s (v1.31.4+k3s1) de deux nœuds, tous deux passés à
+l'état \texttt{Ready}.
 
 \bigskip
 \noindent\textbf{Mots-clés :} Cloud computing, Huawei Cloud Stack, Machines virtuelles,

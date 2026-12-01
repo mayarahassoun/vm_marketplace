@@ -1,22 +1,24 @@
-\chapter{Analyse et Architecture}
+\chapter{Sprint 0 : Analyse et Spécification des Besoins}
 
 \section{Introduction}
 
-Ce chapitre formalise les besoins de VM Marketplace, identifie les acteurs du système,
-établit le backlog produit et décrit l'architecture technique ainsi que les choix
-technologiques qui sous-tendent l'implémentation.
+Les quatre premières semaines de développement n'ont produit aucune ligne de code :
+elles ont servi à fixer ce que la plateforme devait faire et comment elle serait
+construite. Ce chapitre rend compte de ce Sprint~0 : utilisateurs visés, besoins
+fonctionnels et contraintes de qualité, modèle de données, backlog, architecture,
+puis outils retenus pour les trois sprints suivants.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Identification des Acteurs}
 % ─────────────────────────────────────────────────────────────────────────────
 
-La plateforme distingue deux acteurs :
+Deux profils d'utilisateurs ont été retenus, selon qu'ils sont connectés ou non :
 
 \begin{description}
-  \item[Visiteur (utilisateur non authentifié)] Toute personne accédant à l'application
-        web VM Marketplace sans s'être authentifiée. Un visiteur peut accéder au moteur
-        de recommandation IA et à la page marketplace pour explorer les modèles de VM,
-        mais ne peut effectuer aucune opération de provisionnement ni de gestion.
+  \item[Visiteur (utilisateur non authentifié)] Quelqu'un qui arrive sur le site
+        sans compte ou sans s'être connecté. Il peut tester la recommandation IA et
+        consulter le catalogue de modèles, mais rien de ce qui crée ou modifie une
+        ressource ne lui est accessible.
 
   \item[Utilisateur authentifié (Chercheur / Étudiant)] Toute personne ayant créé un
         compte et s'étant connectée. Un utilisateur authentifié peut provisionner des
@@ -27,7 +29,7 @@ La plateforme distingue deux acteurs :
 \end{description}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Besoins Fonctionnels}
+\section{Étude des Besoins Fonctionnels}
 % ─────────────────────────────────────────────────────────────────────────────
 
 \subsection{Module Authentification}
@@ -35,10 +37,10 @@ La plateforme distingue deux acteurs :
 \begin{itemize}
   \item En tant que visiteur, je veux m'inscrire avec un e-mail et un mot de passe
         afin d'accéder aux fonctionnalités de provisionnement de la plateforme.
-  \item En tant que visiteur, je veux me connecter avec mes identifiants afin de
-        recevoir un jeton JWT valide pendant 30 minutes.
-  \item En tant qu'utilisateur authentifié, je veux que ma session soit sécurisée par
-        un jeton Bearer JWT afin que mes ressources restent privées.
+  \item En tant que visiteur, je veux ouvrir une session avec mon e-mail et mon mot
+        de passe pour obtenir un jeton d'accès (JWT).
+  \item En tant qu'utilisateur authentifié, je veux que personne d'autre ne puisse
+        voir ou supprimer mes VM et mes clusters.
 \end{itemize}
 
 \subsection{Module Provisionnement de VM}
@@ -77,9 +79,9 @@ La plateforme distingue deux acteurs :
 \subsection{Module Recommandation IA}
 
 \begin{itemize}
-  \item En tant que visiteur ou utilisateur authentifié, je veux décrire ma charge de
-        travail en langage naturel afin que le moteur IA recommande le flavor et la
-        configuration de VM appropriés.
+  \item En tant que visiteur ou utilisateur authentifié, je veux expliquer en une
+        phrase ce que je compte héberger et obtenir en retour une VM adaptée (flavor,
+        disque, coût).
   \item En tant que visiteur ou utilisateur authentifié, je veux voir le niveau de
         confiance et le raisonnement de l'IA avec la recommandation afin d'évaluer
         si elle correspond à mes besoins.
@@ -106,6 +108,9 @@ La plateforme distingue deux acteurs :
 \section{Besoins Non Fonctionnels}
 % ─────────────────────────────────────────────────────────────────────────────
 
+Le tableau~\ref{tab:nfr} résume les besoins non fonctionnels de la plateforme,
+classés par catégorie.
+
 \begin{table}[H]
 \centering
 \caption{Besoins non fonctionnels}
@@ -114,9 +119,9 @@ La plateforme distingue deux acteurs :
 \toprule
 \textbf{Catégorie} & \textbf{Besoin} & \textbf{Cible} \\
 \midrule
-Sécurité & Authentification JWT & Jetons expirant après 30 min ; hachage bcrypt des mots de passe \\
-Sécurité & Paiement & Données de carte gérées exclusivement par l'API PCI Stripe \\
-Sécurité & Isolation SSH & Chaque cluster utilise une paire de clés RSA unique générée par session \\
+Sécurité & Comptes & Mots de passe stockés uniquement sous forme hachée (bcrypt) ; accès aux API par jeton JWT à durée limitée \\
+Sécurité & Paiement & Le numéro de carte ne transite jamais par notre serveur : il reste chez Stripe \\
+Sécurité & Accès aux clusters & Une clé RSA différente est générée pour chaque nouveau cluster \\
 Performance & Temps de réponse API & Tous les endpoints hors provisionnement répondent en moins de 500 ms \\
 Performance & Recommandation IA & Recommandation retournée en moins de 60 secondes \\
 Ergonomie & UX de l'assistant & Formulaire multi-étapes avec validation à chaque étape ; aucune donnée perdue en navigation arrière \\
@@ -131,8 +136,10 @@ Maintenabilité & Isolation IaC & Chaque VM/cluster possède son propre réperto
 \section{Diagramme de Cas d'Utilisation Global}
 % ─────────────────────────────────────────────────────────────────────────────
 
-La figure~\ref{fig:use_case} présente le diagramme de cas d'utilisation global de
-VM Marketplace.
+Pour avoir une vue d'ensemble avant de détailler chaque sprint, nous avons
+rassemblé sur un même schéma les deux acteurs identifiés et tout ce qu'ils peuvent
+faire sur la plateforme, depuis la simple demande de conseil d'un visiteur jusqu'à
+la gestion d'un cluster par un utilisateur connecté (figure~\ref{fig:use_case}).
 
 \begin{figure}[H]
 \centering
@@ -158,7 +165,7 @@ VM Marketplace.
   \node[uc] (dash)  at (4,-3.6) {Gérer le Tableau de Bord};
   \node[uc] (ssh)   at (4,-4.8) {Terminal SSH Navigateur};
   \node[uc] (mon)   at (4,-6.0) {Consulter la Supervision};
-  \node[uc] (k8s)   at (4,-7.2) {Provisionner Cluster K8s};
+  \node[uc] (k8s)   at (4,-7.2) {Provisionner Cluster k3s};
 
   % Associations Visiteur
   \draw (visitor) -- (reg);
@@ -188,51 +195,113 @@ VM Marketplace.
 \section{Diagramme de Classes}
 % ─────────────────────────────────────────────────────────────────────────────
 
-Le modèle de données central est composé de trois entités ORM SQLAlchemy stockées
-dans une base de données SQLite, comme illustré à la figure~\ref{fig:class_diagram}.
+Le diagramme de classes décrit la structure statique du système : les entités
+manipulées par l'application, leurs attributs et les relations qui les lient. Le
+modèle de données de VM Marketplace est composé de trois entités persistées via
+l'ORM SQLAlchemy dans une base de données SQLite, comme illustré à la
+figure~\ref{fig:class_diagram}. Les noms d'attributs sont ceux du code source
+(\texttt{backend/app/models/}).
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  class/.style={rectangle, draw, minimum width=5cm, font=\small},
-  arr/.style={-{Stealth[open]}, thick},
+  umlclass/.style={rectangle split, rectangle split parts=2, draw,
+                   rectangle split part fill={blue!12, white},
+                   rectangle split part align={center, left},
+                   font=\scriptsize, inner sep=4pt},
+  assoc/.style={thick},
+  mult/.style={font=\scriptsize},
 ]
-  % Classe Utilisateur
-  \node[class] (user_title) at (0, 0) {\textbf{Utilisateur}};
-  \node[class, anchor=north, text width=5cm] (user_attrs) at (user_title.south)
-    {\underline{id : Integer (PK)} \\ email : String \\ mot\_de\_passe\_hash : String \\
-     date\_creation : DateTime};
+  % Classe User
+  \node[umlclass, text width=4.3cm] (user) at (0,0) {%
+    \textbf{\small User}
+    \nodepart{second}
+    + \underline{id : Integer} \{PK\}\\
+    + email : String \{unique\}\\
+    + hashed\_password : String\\
+    + is\_active : Boolean\\
+    + created\_at : DateTime};
 
-  % Classe MachineVirtuelle
-  \node[class] (vm_title) at (7.5, 0) {\textbf{MachineVirtuelle}};
-  \node[class, anchor=north, text width=7.5cm] (vm_attrs) at (vm_title.south)
-    {\underline{id : Integer (PK)} \\ utilisateur\_id : Integer (FK) \\
-     nom\_instance, id\_vm\_cloud : String \\ statut : String \\
-     id\_flavor, id\_image : String \\ ip\_publique, ip\_privee : String \\
-     url\_netdata : String \\ date\_creation : DateTime};
+  % Classe VirtualMachine
+  \node[umlclass, text width=4.8cm, anchor=north east] (vm) at (-5,3.2) {%
+    \textbf{\small VirtualMachine}
+    \nodepart{second}
+    + \underline{id : Integer} \{PK\}\\
+    + user\_id : Integer \{FK\}\\
+    + instance\_name : String\\
+    + cloud\_vm\_id : String\\
+    + status : String\\
+    + availability\_zone : String\\
+    + flavor\_id : String\\
+    + image\_id : String\\
+    + security\_group\_id : String\\
+    + subnet\_cidr : String\\
+    + system\_disk\_type : String\\
+    + system\_disk\_size : Integer\\
+    + private\_ip : String\\
+    + public\_ip : String\\
+    + netdata\_url : String\\
+    + created\_at : DateTime};
 
   % Classe Cluster
-  \node[class] (cl_title) at (7.5, -6) {\textbf{Cluster}};
-  \node[class, anchor=north, text width=7.5cm] (cl_attrs) at (cl_title.south)
-    {\underline{id : Integer (PK)} \\ utilisateur\_id : Integer (FK) \\
-     nom, statut : String \\ nb\_workers : Integer \\
-     ip\_publique\_maitre, ip\_privee\_maitre : String \\
-     ips\_workers : Text (JSON) \\ kubeconfig : Text \\
-     date\_creation : DateTime};
+  \node[umlclass, text width=5.2cm, anchor=north west] (cl) at (5,4.2) {%
+    \textbf{\small Cluster}
+    \nodepart{second}
+    + \underline{id : Integer} \{PK\}\\
+    + user\_id : Integer \{FK\}\\
+    + name : String\\
+    + status : String\\
+    + worker\_count : Integer\\
+    + master\_flavor\_id : String\\
+    + worker\_flavor\_id : String\\
+    + image\_id : String\\
+    + availability\_zone : String\\
+    + security\_group\_id : String\\
+    + subnet\_id : String\\
+    + system\_disk\_size : Integer\\
+    + master\_public\_ip : String\\
+    + master\_private\_ip : String\\
+    + worker\_public\_ips : Text (JSON)\\
+    + kubeconfig : Text\\
+    + ssh\_private\_key : Text\\
+    + terraform\_state\_dir : String\\
+    + enable\_self\_healing : Boolean\\
+    + self\_healing\_status : String\\
+    + self\_healing\_error : Text\\
+    + created\_at : DateTime};
 
-  % Associations
-  \draw[arr] (vm_title.west) -- node[above,font=\scriptsize]{1 \quad *} (user_title.east);
-  \draw[arr] (cl_title.west) -- node[right,font=\scriptsize]{* \quad 1} ++(-2,0) |- (user_title.south);
-\end{tikzpicture}
-\caption{Modèle de données principal (entités ORM SQLAlchemy)}
+  % Associations (User 1 ---- 0..* VirtualMachine / Cluster)
+  \draw[assoc] (user.west) -- node[above, font=\scriptsize\itshape]{possède}
+       (user.west -| vm.east);
+  \node[mult, above right] at (user.west -| vm.east) {0..*};
+  \node[mult, above left]  at (user.west) {1};
+
+  \draw[assoc] (user.east) -- node[above, font=\scriptsize\itshape]{possède}
+       (user.east -| cl.west);
+  \node[mult, above left]  at (user.east -| cl.west) {0..*};
+  \node[mult, above right] at (user.east) {1};
+\end{tikzpicture}}
+\caption{Diagramme de classes --- modèle de données (entités ORM SQLAlchemy)}
 \label{fig:class_diagram}
 \end{figure}
+
+Un compte peut détenir autant de VM et de clusters que nécessaire, y compris aucun.
+À l'inverse, chaque VM et chaque cluster porte la référence (\texttt{user\_id}) de son
+unique propriétaire : c'est sur ce champ que le backend filtre toutes les requêtes,
+si bien qu'un utilisateur ne voit jamais les ressources d'un autre. Les attributs \texttt{enable\_self\_healing},
+\texttt{self\_healing\_status} et \texttt{self\_healing\_error} de la classe
+\texttt{Cluster} servent à l'intégration du contrôleur d'autoguérison (Sprint~3).
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Backlog Produit}
 % ─────────────────────────────────────────────────────────────────────────────
 
-Le tableau~\ref{tab:backlog} présente le backlog produit organisé par sprint.
+Les besoins fonctionnels ont ensuite été traduits en histoires utilisateur, puis
+répartis entre les trois sprints de développement selon leur priorité et leurs
+dépendances : impossible, par exemple, de proposer un terminal SSH avant de savoir
+créer une VM. Le tableau~\ref{tab:backlog} présente le backlog produit qui en
+résulte.
 
 \begin{table}[H]
 \centering
@@ -259,9 +328,7 @@ US-14 & 3 & Diffuser la progression du provisionnement k3s via SSE & Haute \\
 US-15 & 3 & Télécharger le kubeconfig depuis le tableau de bord & Critique \\
 US-16 & 3 & Supprimer un cluster k3s depuis le tableau de bord & Haute \\
 US-17 & 3 & Ouvrir un terminal SSH navigateur vers les nœuds du cluster & Haute \\
-US-18 & 3 & Activer l'autoguérison du cluster (contrôleur hub-spoke) & Moyenne \\
-US-19 & 3 & Synchroniser la BD avec l'état Terraform réel du cloud & Moyenne \\
-US-20 & 3 & Importer dans la BD les ressources cloud non enregistrées & Moyenne \\
+US-18 & 3 & Activer en option l'autoguérison du cluster (intégration du contrôleur hub-spoke) & Moyenne \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -292,63 +359,81 @@ bloquer l'API durant l'inférence LLM, qui peut prendre 10 à 30 secondes.
 
 \subsection{Architecture de Déploiement}
 
-La figure~\ref{fig:deploy_arch} présente l'architecture de déploiement avec toutes
-les dépendances externes.
+Le diagramme de déploiement décrit la répartition physique des composants logiciels
+sur les différents nœuds d'exécution (poste client, serveur applicatif, services
+externes et cloud HCS) ainsi que les protocoles qui les relient. La
+figure~\ref{fig:deploy_arch} présente l'architecture de déploiement de VM Marketplace
+avec toutes ses dépendances externes.
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  box/.style={rectangle, draw, rounded corners=3pt, minimum width=3.5cm,
-              minimum height=1cm, align=center, font=\small},
-  cloud/.style={ellipse, draw, minimum width=2.8cm, minimum height=1cm,
-                align=center, font=\small, fill=blue!10},
+  box/.style={rectangle, draw, rounded corners=3pt, minimum width=2.7cm,
+              minimum height=0.9cm, align=center, font=\scriptsize},
+  ext/.style={box, fill=pink!15},
+  grp/.style={draw, dashed, rounded corners=6pt, inner sep=10pt},
   arr/.style={-{Stealth}, thick},
-  lbl/.style={font=\scriptsize, midway},
+  lbl/.style={font=\tiny, fill=white, inner sep=1pt},
 ]
-  % Serveur de développement
-  \begin{scope}[local bounding box=dev]
-    \node[box, fill=green!10]  (fe)     at (0,  3.5) {Frontend Next.js\\port 3000};
-    \node[box, fill=orange!10] (be)     at (0,  2.0) {Backend FastAPI\\port 8000};
-    \node[box, fill=purple!10] (ai)     at (0,  0.5) {Moteur IA\\port 8001};
-    \node[box, fill=gray!10]   (ollama) at (0, -1.0) {Ollama\\port 11434\\llama3.1};
-    \node[box, fill=yellow!10] (sqlite) at (0, -2.5) {SQLite\\vm\_marketplace.db};
-    \node[box, fill=teal!10]   (tf)     at (0, -4.0) {Terraform\\huaweicloud/hcs};
-  \end{scope}
-  \node[draw, dashed, rounded corners, fit=(dev),
-        label=above:{\small Serveur de développement}] {};
+  % ── Poste client ──────────────────────────────────────────────────────────
+  \node[box, fill=green!8, minimum width=3.4cm] (browser) at (6,6.6)
+    {\textbf{Navigateur web}\\UI React, xterm.js, Stripe.js};
+  \node[grp, fit=(browser), label={[font=\scriptsize\bfseries]above:$\langle\langle$device$\rangle\rangle$ Poste client}] {};
 
-  % Services externes
-  \node[cloud]                  (hcs)    at (6,  1.5) {Cloud HCS\\mesrscloud.rnu.tn};
-  \node[cloud, fill=pink!20]    (stripe) at (6,  0.0) {API Stripe\\Paiement};
-  \node[cloud, fill=cyan!10]    (resend) at (6, -1.5) {API Resend\\E-mail};
+  % ── Serveur applicatif ────────────────────────────────────────────────────
+  \node[box, fill=green!10]  (fe)     at (1.5,3.6) {\textbf{Frontend Next.js}\\:3000};
+  \node[box, fill=orange!15] (be)     at (6,3.6)   {\textbf{Backend FastAPI}\\:8000};
+  \node[box, fill=purple!10] (ai)     at (10.5,3.6){\textbf{Moteur IA}\\FastAPI :8001};
+  \node[box, fill=teal!10]   (tf)     at (1.5,1.6) {\textbf{Terraform CLI}\\huaweicloud/hcs};
+  \node[box, fill=yellow!15, minimum width=2.3cm] (db) at (4.1,1.6) {\textbf{SQLite}\\vm\_marketplace.db};
+  \node[box, fill=gray!12]   (ollama) at (14,3.6)  {\textbf{Ollama}\\llama3.1 :11434};
+  \node[grp, fit=(fe)(be)(ai)(tf)(db)(ollama),
+        label={[font=\scriptsize\bfseries, anchor=south east]north east:$\langle\langle$device$\rangle\rangle$ Serveur applicatif}] (srv) {};
 
-  % Ressources HCS
-  \node[box, fill=blue!5] (vm)   at (10,  1.5) {Instances ECS\\+ EIP};
-  \node[box, fill=blue!5] (k8s)  at (10,  0.0) {Cluster K8s\\Maître + Workers};
-  \node[box, fill=blue!5] (netd) at (10, -1.5) {Netdata\\par VM};
+  % ── Services externes ─────────────────────────────────────────────────────
+  \node[ext] (stripe) at (11,6.6)   {\textbf{API Stripe}\\paiement};
+  \node[ext] (resend) at (14.3,6.6) {\textbf{API Resend}\\e-mail};
+  \node[ext] (hub)    at (15.5,0.2) {\textbf{Hub d'autoguérison}\\contrôleur central};
 
-  % Flèches
-  \draw[arr] (fe)   -- node[lbl,above]{REST/SSE} (be);
-  \draw[arr] (be)   -- node[lbl,right]{proxy}    (ai);
-  \draw[arr] (ai)   -- (ollama);
-  \draw[arr] (be)   -- (sqlite);
-  \draw[arr] (be)   -- node[lbl,above]{sous-proc.} (tf);
-  \draw[arr] (tf)   -- (hcs);
-  \draw[arr] (be)   -- (stripe);
-  \draw[arr] (be)   -- (resend);
-  \draw[arr] (hcs)  -- (vm);
-  \draw[arr] (hcs)  -- (k8s);
-  \draw[arr] (be)   to[bend left=15] node[lbl,above]{SSH (Paramiko)} (vm);
-  \draw[arr] (be)   to[bend left=20] node[lbl,above]{SSH (jump)} (k8s);
-  \draw[arr] (vm)   -- (netd);
-\end{tikzpicture}
-\caption{Architecture de déploiement de VM Marketplace}
+  % ── Cloud HCS ─────────────────────────────────────────────────────────────
+  \node[box, fill=blue!8]  (api) at (1.5,-1.4) {\textbf{API HCS}\\ECS, VPC, EIP};
+  \node[box, fill=blue!5, minimum width=3.2cm] (vm) at (5.8,-3.4)
+    {\textbf{VM ECS} (+ EIP)\\Ubuntu, agent Netdata :19999};
+  \node[box, fill=blue!5, minimum width=3.4cm] (k3s) at (10.5,-3.4)
+    {\textbf{Cluster k3s}\\maître (EIP) + workers privés};
+  \node[grp, fit=(api)(vm)(k3s),
+        label={[font=\scriptsize\bfseries]below:Huawei Cloud Stack --- mesrscloud.rnu.tn}] (hcs) {};
+
+  % ── Communications ────────────────────────────────────────────────────────
+  \draw[arr] (browser) -- node[lbl]{HTTP :3000} (fe);
+  \draw[arr] (browser) -- node[lbl]{REST / SSE / WebSocket} (be);
+  \draw[arr] (browser) -- node[lbl]{HTTPS (Stripe.js)} (stripe);
+  \draw[arr] (browser.west) -- ++(-5.9,0) |- node[lbl, pos=0.25, rotate=90]{HTTP :19999 (iframe Netdata)} (vm.west);
+
+  \draw[arr] (be) -- node[lbl]{HTTP} (ai);
+  \draw[arr] (ai) -- node[lbl]{HTTP} (ollama);
+  \draw[arr] (be) -- node[lbl]{SQLAlchemy} (db);
+  \draw[arr] (be) -- node[lbl]{sous-processus} (tf);
+  \draw[arr] (tf) -- node[lbl]{HTTPS} (api);
+  \draw[arr] (api) -- node[lbl, sloped]{création} (vm);
+  \draw[arr] (api) -- node[lbl, sloped, pos=0.7]{création} (k3s);
+  \draw[arr] (be) -- node[lbl]{HTTPS} (resend);
+  \draw[arr] (be) -- node[lbl, pos=0.3]{HTTPS} (stripe);
+  \draw[arr] (be) -- node[lbl, pos=0.45]{SSH :22 (Paramiko)} (vm);
+  \draw[arr] (be) -- node[lbl, pos=0.55]{SSH :22 (rebond)} (k3s);
+  \draw[arr] (be) -- node[lbl, pos=0.6]{HTTPS (enregistrement)} (hub);
+  \draw[arr] (hub) -- node[lbl]{API K8s :6443} (k3s);
+\end{tikzpicture}}
+\caption{Diagramme de déploiement de VM Marketplace}
 \label{fig:deploy_arch}
 \end{figure}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Environnement de Travail}
 % ─────────────────────────────────────────────────────────────────────────────
+
+Le tableau~\ref{tab:env} détaille l'environnement de développement utilisé.
 
 \begin{table}[H]
 \centering
@@ -375,58 +460,153 @@ Runtime LLM & Ollama v0.x avec le modèle \texttt{llama3.1} \\
 \section{Choix Technologiques}
 % ─────────────────────────────────────────────────────────────────────────────
 
-\subsection{Frontend : Next.js 14}
+Les outils utilisés sont classés ci-dessous en trois familles : d'abord les
+langages dans lesquels le code est écrit, ensuite les frameworks, la base de
+données, l'infrastructure et les services externes, et enfin ce qui a servi à
+organiser et versionner le travail.
 
-Next.js a été choisi pour son routage basé sur les fichiers, ses capacités de
-rendu côté serveur et son écosystème mature. TypeScript garantit la sécurité des
-types à toutes les frontières d'API. Tailwind CSS offre un style utilitaire rapide.
-Stripe.js et la bibliothèque Stripe Elements gèrent la collecte des données de carte
-conforme PCI dans le navigateur~\cite{nextjs_docs, tailwind_docs}.
+\subsection{Langages de Programmation Utilisés}
 
-\subsection{Backend : FastAPI}
+\techentry{\logoPython[1.6cm]}{Python 3.11}{Langage principal du backend FastAPI, du
+moteur de recommandation IA et de l'automatisation SSH (Paramiko). Sa richesse en
+bibliothèques cloud, réseau et IA en fait un choix naturel pour la logique métier.}
 
-FastAPI a été retenu pour sa gestion asynchrone des requêtes, sa documentation
-OpenAPI automatique et ses annotations de types Python natives avec validation
+\techentry{\logoTypeScript[1.6cm]}{TypeScript}{Utilisé pour tout le frontend. Les
+réponses de l'API (VM, clusters, recommandations) sont décrites par des types, si
+bien qu'un champ renommé côté backend est repéré dès la compilation plutôt que par
+un écran vide.}
+
+\techentry{\logoTerraform[1.6cm]}{HCL (HashiCorp Configuration Language)}{Langage
+déclaratif utilisé pour décrire les ressources HCS (instances ECS, EIP, réseau) dans
+les modèles Terraform des VM et des clusters.}
+
+\techentry{\logoBash[1.6cm]}{Bash}{Langage des petits scripts passés aux VM : celui
+que \texttt{cloud-init} lance au démarrage pour autoriser la connexion root, et les
+commandes envoyées par SSH pour installer Netdata ou k3s et régler le NAT.}
+
+\subsection{Environnement Logiciel}
+
+\techgroup{Frontend}
+
+\techentry{\logoNextjs[1.6cm]}{Next.js 14 / React}{Chaque page de la plateforme
+(assistant de création, tableau de bord, terminal, supervision) correspond à un
+dossier de \texttt{frontend/app/}, ce qui a rendu l'ajout d'une nouvelle étape de
+l'assistant très simple~\cite{nextjs_docs}.}
+
+\techentry{\logoTailwind[1.6cm]}{Tailwind CSS}{Les styles sont écrits directement
+dans les composants à l'aide de classes prédéfinies ; nous n'avons maintenu aucun
+fichier CSS séparé pour les cartes, formulaires et badges de
+l'interface~\cite{tailwind_docs}.}
+
+\techentry{\logoNodejs[1.6cm]}{Node.js 18 LTS}{Nécessaire pour lancer le serveur de
+développement du frontend et produire sa version compilée.}
+
+\techgroup{Backend}
+
+\techentry{\logoFastAPI[1.6cm]}{FastAPI}{Retenu pour sa gestion asynchrone des
+requêtes, sa documentation OpenAPI automatique et la validation des données par
 Pydantic. Comparé à Flask (synchrone, moins structuré) et Django (couplage ORM plus
 fort), FastAPI offre le meilleur équilibre entre performance et productivité pour un
-service orienté API~\cite{fastapi_docs}. SQLAlchemy fournit la couche ORM pour SQLite.
+service orienté API~\cite{fastapi_docs}.}
 
-\subsection{Infrastructure as Code : Terraform}
+\techentry{\logoText[1.6cm]{SSH}}{Paramiko}{Bibliothèque SSH Python~\cite{paramiko_docs}
+utilisée pour (1) l'installation post-provisionnement de Netdata sur les VM et (2) la
+connexion aux nœuds workers en IP privée via le maître comme hôte de rebond
+(\texttt{transport.open\_channel("direct-tcpip",...)}).}
 
-Terraform a été choisi pour le provisionnement des VM et des clusters car il fournit
-des descriptions d'infrastructure déclaratives, une gestion d'état et des opérations
-\texttt{apply} idempotentes. Le fournisseur \texttt{huaweicloud/hcs} (v2.4.0) supporte
-tous les types de ressources HCS requis~\cite{hcs_terraform_provider}.
+\techgroup{Base de données}
 
-\subsection{Moteur IA : Ollama + Llama 3.1}
+\techentry{\logoSQLite[1.6cm]}{SQLite}{Base de données relationnelle
+embarquée~\cite{sqlite_docs}, stockée dans un unique fichier
+(\texttt{vm\_marketplace.db}), sans serveur à installer ni à administrer. Elle a été
+préférée à PostgreSQL et MySQL car le prototype est déployé sur un seul serveur avec
+un volume de données modeste (utilisateurs, VM, clusters). L'accès se fait via l'ORM
+SQLAlchemy~\cite{sqlalchemy_docs} : le moteur est sélectionné par la variable
+d'environnement \texttt{DATABASE\_URL}, ce qui permet de migrer vers PostgreSQL en
+production sans modifier le code métier.}
 
-Le moteur de recommandation IA utilise Ollama pour servir le modèle Llama~3.1 (8B)
-localement~\cite{ollama_docs, llama31}. Cela évite d'envoyer des descriptions de charge
-de travail potentiellement sensibles à des API LLM cloud externes. Le moteur analyse
-la sortie JSON structurée du LLM et la mappe vers un flavor HCS concret via un module
-\texttt{mapper.py} personnalisé.
+Le tableau~\ref{tab:db_choice} compare les systèmes de gestion de base de données
+envisagés.
 
-\subsection{Connectivité SSH : Paramiko}
+\begin{table}[H]
+\centering
+\caption{Comparaison des systèmes de gestion de base de données candidats}
+\label{tab:db_choice}
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+\textbf{Critère} & \textbf{SQLite} & \textbf{PostgreSQL} & \textbf{MySQL} \\
+\midrule
+Serveur à administrer           & Non (fichier)   & Oui            & Oui \\
+Écritures concurrentes          & Limitées         & Élevées        & Élevées \\
+Adapté au prototype mono-serveur & \cmark          & \cmark         & \cmark \\
+Coût de mise en place            & Nul             & Modéré         & Modéré \\
+Support SQLAlchemy               & \cmark          & \cmark         & \cmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-Paramiko~\cite{paramiko_docs} est utilisé à deux fins : (1) l'installation
-post-provisionnement de Netdata sur les VM individuelles via SSH direct ; (2) la
-connexion SSH aux nœuds workers en IP privée via le maître comme hôte de rebond,
-en utilisant \texttt{transport.open\_channel("direct-tcpip",...)}.
+\techgroup{Infrastructure et cloud}
 
-\subsection{Supervision : Netdata}
+\techentry{\logoHuawei[1.6cm]}{Huawei Cloud Stack (HCS)}{Plateforme cloud cible
+(\textit{mesrscloud.rnu.tn}, région \texttt{tn-global-1}) sur laquelle sont
+provisionnées les VM et les clusters~\cite{hcs_docs}.}
 
-Netdata~\cite{netdata_docs} a été retenu pour son installation agent sans configuration
-et son tableau de bord web intégré accessible sur le port 19999. Après installation,
-l'URL Netdata de la VM est stockée en base de données et affichée sous forme d'iframe
-dans la page de supervision de la plateforme.
+\techentry{\logoTerraform[1.6cm]}{Terraform}{Outil d'Infrastructure as Code choisi pour
+ses descriptions déclaratives, sa gestion d'état et ses opérations \texttt{apply}
+idempotentes. Le fournisseur \texttt{huaweicloud/hcs} (v2.4.0) supporte tous les types
+de ressources HCS requis~\cite{hcs_terraform_provider}.}
+
+\techentry{\logoNetdata[1.6cm]}{Netdata}{Une seule commande suffit à l'installer
+sur une VM, et il publie aussitôt ses mesures sur une API REST locale (port
+19999)~\cite{netdata_docs}. Le backend interroge cette API pour récupérer les
+métriques CPU, mémoire et réseau de chaque VM, que la plateforme affiche sous forme de
+graphiques.}
+
+\techgroup{Intelligence artificielle}
+
+\techentry{\logoOllama[1.6cm]}{Ollama}{Fait tourner le modèle de langage sur notre
+propre serveur et l'expose sur le port 11434~\cite{ollama_docs}. Aucune description
+saisie par un chercheur n'est donc envoyée à un service d'IA externe.}
+
+\techentry{\logoMeta[1.6cm]}{Llama 3.1 (8B)}{Modèle ouvert de Meta~\cite{llama31}.
+Dans notre moteur, il n'a qu'une tâche : transformer la phrase de l'utilisateur en un
+objet JSON (type d'application, nombre d'utilisateurs, budget\ldots) ; le choix du
+profil de VM revient ensuite aux règles et au modèle de classification.}
+
+\techgroup{Services tiers}
+
+\techentry{\logoStripe[1.6cm]}{Stripe}{Utilisé pour le paiement des VM et des
+clusters~\cite{stripe_docs}. Le numéro de carte est saisi dans un champ fourni
+par Stripe et n'atteint jamais notre serveur, qui ne reçoit qu'un identifiant de
+moyen de paiement à confirmer.}
+
+\techentry{\logoResend[1.6cm]}{Resend}{Envoie à l'utilisateur, une fois sa machine
+prête, un e-mail récapitulant son adresse IP et ses informations de connexion.}
+
+\techgroup{Environnement de développement}
+
+\techentry{\logoText[1.6cm]{IDE}}{Visual Studio Code}{Éditeur de code utilisé pour
+l'ensemble du projet, avec les extensions Python, ESLint et Prettier.}
+
+\subsection{Outils de Gestion de Projet}
+
+\techentry{\logoGitHub[1.6cm]}{GitHub}{Héberge en ligne le dépôt unique du projet :
+frontend, backend, moteur IA, fichiers Terraform et même les sources LaTeX de ce
+rapport. L'historique des commits y retrace, sprint après sprint, l'évolution du
+travail.}
+
+\techentry{\logoGit[1.6cm]}{Git}{Chaque fonctionnalité a fait l'objet de commits
+distincts ; en cas d'essai infructueux, par exemple sur la configuration réseau des
+clusters, il suffit de revenir au dernier commit qui fonctionnait.}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
 % ─────────────────────────────────────────────────────────────────────────────
 
-Ce chapitre a formalisé les besoins, le modèle de données, le backlog produit et
-l'architecture technique de VM Marketplace. L'architecture à trois services sépare
+Ce chapitre a présenté le Sprint~0 : il a formalisé les besoins, le modèle de données,
+le backlog produit et l'architecture technique de VM Marketplace. L'architecture à trois services sépare
 clairement le rendu de l'interface, la logique métier et l'inférence IA, tandis que
 Terraform délègue toute la gestion des ressources HCS à un outil IaC déclaratif.
-Le chapitre suivant présente les décisions de conception et d'implémentation prises
-lors de chacun des trois sprints de développement.
+Les trois chapitres suivants présentent chacun un sprint de développement, en
+commençant par le Sprint~1 consacré à l'authentification et au provisionnement de
+machines virtuelles.

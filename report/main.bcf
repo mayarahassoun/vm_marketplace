@@ -2375,22 +2375,39 @@
   </bcf:bibdata>
   <bcf:section number="0">
     <bcf:citekey order="1" intorder="1">huawei2023annual</bcf:citekey>
-    <bcf:citekey order="2" intorder="1">mesrs_hcs</bcf:citekey>
-    <bcf:citekey order="3" intorder="1">hcs_docs</bcf:citekey>
-    <bcf:citekey order="4" intorder="1">hcs_terraform_provider</bcf:citekey>
-    <bcf:citekey order="5" intorder="1">horizon_docs</bcf:citekey>
-    <bcf:citekey order="6" intorder="1">proxmox_docs</bcf:citekey>
-    <bcf:citekey order="7" intorder="1">vmware_vcd</bcf:citekey>
-    <bcf:citekey order="8" intorder="1">aws_console</bcf:citekey>
-    <bcf:citekey order="9" intorder="1">nextjs_docs</bcf:citekey>
-    <bcf:citekey order="9" intorder="2">tailwind_docs</bcf:citekey>
-    <bcf:citekey order="10" intorder="1">fastapi_docs</bcf:citekey>
-    <bcf:citekey order="11" intorder="1">hcs_terraform_provider</bcf:citekey>
-    <bcf:citekey order="12" intorder="1">ollama_docs</bcf:citekey>
-    <bcf:citekey order="12" intorder="2">llama31</bcf:citekey>
-    <bcf:citekey order="13" intorder="1">paramiko_docs</bcf:citekey>
-    <bcf:citekey order="14" intorder="1">netdata_docs</bcf:citekey>
-    <bcf:citekey order="15" intorder="1">k3s_docs</bcf:citekey>
+    <bcf:citekey order="2" intorder="1">huawei2023annual</bcf:citekey>
+    <bcf:citekey order="3" intorder="1">mesrs_hcs</bcf:citekey>
+    <bcf:citekey order="4" intorder="1">hcs_docs</bcf:citekey>
+    <bcf:citekey order="5" intorder="1">hcs_terraform_provider</bcf:citekey>
+    <bcf:citekey order="6" intorder="1">nist_cloud</bcf:citekey>
+    <bcf:citekey order="7" intorder="1">kubernetes_book</bcf:citekey>
+    <bcf:citekey order="8" intorder="1">k3s_docs</bcf:citekey>
+    <bcf:citekey order="9" intorder="1">terraform_book</bcf:citekey>
+    <bcf:citekey order="10" intorder="1">llama31</bcf:citekey>
+    <bcf:citekey order="11" intorder="1">ollama_docs</bcf:citekey>
+    <bcf:citekey order="12" intorder="1">friedman_gbm</bcf:citekey>
+    <bcf:citekey order="13" intorder="1">horizon_docs</bcf:citekey>
+    <bcf:citekey order="14" intorder="1">proxmox_docs</bcf:citekey>
+    <bcf:citekey order="15" intorder="1">vmware_vcd</bcf:citekey>
+    <bcf:citekey order="16" intorder="1">aws_console</bcf:citekey>
+    <bcf:citekey order="17" intorder="1">scrum_guide</bcf:citekey>
+    <bcf:citekey order="18" intorder="1">nextjs_docs</bcf:citekey>
+    <bcf:citekey order="19" intorder="1">tailwind_docs</bcf:citekey>
+    <bcf:citekey order="20" intorder="1">fastapi_docs</bcf:citekey>
+    <bcf:citekey order="21" intorder="1">paramiko_docs</bcf:citekey>
+    <bcf:citekey order="22" intorder="1">sqlite_docs</bcf:citekey>
+    <bcf:citekey order="23" intorder="1">sqlalchemy_docs</bcf:citekey>
+    <bcf:citekey order="24" intorder="1">hcs_docs</bcf:citekey>
+    <bcf:citekey order="25" intorder="1">hcs_terraform_provider</bcf:citekey>
+    <bcf:citekey order="26" intorder="1">netdata_docs</bcf:citekey>
+    <bcf:citekey order="27" intorder="1">ollama_docs</bcf:citekey>
+    <bcf:citekey order="28" intorder="1">llama31</bcf:citekey>
+    <bcf:citekey order="29" intorder="1">stripe_docs</bcf:citekey>
+    <bcf:citekey order="30" intorder="1">friedman_gbm</bcf:citekey>
+    <bcf:citekey order="31" intorder="1">sklearn</bcf:citekey>
+    <bcf:citekey order="32" intorder="1">kubeadm_docs</bcf:citekey>
+    <bcf:citekey order="33" intorder="1">k3s_docs</bcf:citekey>
+    <bcf:citekey order="34" intorder="1">flannel_docs</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="none">

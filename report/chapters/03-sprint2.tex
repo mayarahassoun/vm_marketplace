@@ -1,0 +1,344 @@
+\chapter{Sprint 2 : Recommandation IA, Terminal SSH et Supervision}
+\label{chap:sprint2}
+
+\section{Introduction}
+
+Le Sprint~1 a livré le cœur du provisionnement de machines virtuelles. Le Sprint~2
+enrichit la plateforme de quatre fonctionnalités orientées vers l'expérience
+utilisateur : un moteur de recommandation IA qui traduit une description en langage
+naturel en configuration de VM, un terminal qui s'ouvre directement dans une page
+web, des graphiques de charge alimentés par Netdata, et un catalogue de VM prêtes à
+déployer. Le plan du chapitre reprend celui du Sprint~1.
+
+% =============================================================================
+\section{Backlog du Sprint}
+% =============================================================================
+
+Le tableau~\ref{tab:sprint2_backlog} présente les histoires utilisateur retenues pour
+le Sprint~2, avec leur priorité et leur estimation en points d'histoire.
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 2}
+\label{tab:sprint2_backlog}
+\begin{tabularx}{\linewidth}{lXcc}
+\toprule
+\textbf{ID} & \textbf{Histoire utilisateur} & \textbf{Priorité} & \textbf{Estimation} \\
+\midrule
+US-08 & En tant que visiteur ou utilisateur, je veux décrire ma charge de travail en langage naturel afin de recevoir une recommandation de VM & Haute & 13 \\
+US-09 & En tant que visiteur ou utilisateur, je veux parcourir des modèles de VM préconfigurés afin de démarrer rapidement & Moyenne & 3 \\
+US-10 & En tant qu'utilisateur, je veux ouvrir un terminal SSH dans le navigateur afin d'administrer ma VM sans client SSH & Haute & 8 \\
+US-11 & En tant qu'utilisateur, je veux consulter les métriques de ma VM (CPU, RAM, réseau) afin de suivre sa charge & Moyenne & 8 \\
+\midrule
+\multicolumn{3}{r}{\textbf{Total}} & \textbf{32} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Analyse}
+% =============================================================================
+
+\subsection{Diagramme de Cas d'Utilisation Raffiné}
+
+La figure~\ref{fig:uc_sprint2} présente le diagramme de cas d'utilisation raffiné du
+Sprint~2. L'utilisateur authentifié hérite des cas d'utilisation du visiteur
+(relation de généralisation) ; l'accès au terminal SSH et à la supervision nécessite
+en plus une authentification préalable.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  \draw[ucsys] (-3.4,3.0) rectangle (8.4,-6.0);
+  \node[font=\small\bfseries, anchor=north west] at (-3.3,2.95) {VM Marketplace --- Sprint 2};
+
+  % Acteurs
+  \ucactor{vis}{(-6,1.0)}{Visiteur}
+  \ucactor{usr}{(-6,-3.8)}{Utilisateur\\authentifié}
+  \ucactor{oll}{(10.6,1.2)}{Ollama\\(LLM)}
+  \ucactor{vm}{(10.6,-3.6)}{VM HCS}
+
+  % Généralisation
+  \draw[-{Triangle[open]}, thick] (-6,-2.55) -- (-6,0.25);
+
+  % Cas d'utilisation
+  \node[ucase] (ai)   at (0,1.8)   {Obtenir une\\recommandation IA};
+  \node[ucase] (mkt)  at (0,0.0)   {Parcourir la\\marketplace};
+  \node[ucase] (pre)  at (5.6,0.0) {Pré-remplir l'assistant\\de création};
+  \node[ucase] (ssh)  at (0,-2.6)  {Ouvrir un terminal SSH};
+  \node[ucase] (mon)  at (0,-4.4)  {Consulter la supervision};
+  \node[ucase] (auth) at (5.6,-5.1){S'authentifier};
+
+  % Associations
+  \draw (vis) -- (ai.west);
+  \draw (vis) -- (mkt.west);
+  \draw (usr) -- (ssh.west);
+  \draw (usr) -- (mon.west);
+  \draw (oll) -- (ai.east);
+  \draw (vm) -- (ssh.east);
+  \draw (vm) -- (mon.east);
+
+  % Relations
+  \draw[ucrel] (pre) -- node[ucstereo]{$\langle\langle$extend$\rangle\rangle$} (mkt);
+  \draw[ucrel] (ssh) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (auth);
+  \draw[ucrel] (mon) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (auth);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation raffiné --- Sprint 2}
+\label{fig:uc_sprint2}
+\end{figure}
+
+\subsection{Description Textuelle des Cas d'Utilisation}
+
+\begin{ucdesc}{Description textuelle du cas d'utilisation « Obtenir une recommandation IA »}{tab:uc_ai}
+Cas d'utilisation & Obtenir une recommandation IA \\
+Acteur principal & Visiteur ou utilisateur authentifié \\
+Acteur secondaire & Ollama (modèle Llama~3.1) \\
+Pré-conditions & Le moteur IA est démarré \\
+Post-conditions & Une configuration de VM prête à déployer est affichée avec son coût estimé et une explication \\
+\midrule
+Scénario nominal &
+1.~L'utilisateur saisit une description de son besoin (ex. : « une plateforme universitaire pour 500 étudiants »).\newline
+2.~Le système transmet la description au moteur IA.\newline
+3.~Le LLM extrait les caractéristiques structurées (type d'application, nombre d'utilisateurs, budget\ldots).\newline
+4.~Le moteur complète et corrige ces caractéristiques par des règles, puis calcule des scores de charge.\newline
+5.~Le modèle de classification prédit le profil de VM le plus adapté.\newline
+6.~Le système affiche la configuration recommandée, les scores et l'explication.\newline
+7.~L'utilisateur peut lancer l'assistant avec cette configuration. \\
+\midrule
+Scénarios alternatifs &
+3a.~Ollama est indisponible ou dépasse le délai : des valeurs par défaut sont utilisées et la recommandation reste possible.\newline
+5a.~Le modèle n'est pas chargé : le système retourne une erreur 503 et affiche un message. \\
+\end{ucdesc}
+
+% =============================================================================
+\section{Conception}
+% =============================================================================
+
+\subsection{Architecture du Moteur de Recommandation}
+
+Le moteur IA s'exécute en tant que processus FastAPI distinct sur le port 8001 afin
+d'isoler la latence d'inférence LLM de l'API principale. Il adopte une approche
+\textbf{hybride} qui combine trois techniques complémentaires : un LLM pour comprendre
+le langage naturel, des règles symboliques pour fiabiliser les valeurs extraites, et
+un modèle d'apprentissage automatique supervisé pour choisir le profil de VM.
+La figure~\ref{fig:ai_pipeline} présente les étapes de ce pipeline.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={rectangle, draw, rounded corners=3pt, minimum width=2.9cm,
+                minimum height=1.6cm, align=center, font=\scriptsize, text width=2.7cm},
+  arr/.style={-{Stealth}, thick},
+  io/.style={font=\scriptsize, align=center, text width=2.6cm},
+]
+  \node[stage, fill=green!10]  (s0) at (0,0)    {\textbf{Description}\\en langage naturel};
+  \node[stage, fill=gray!12]   (s1) at (3.6,0)  {\textbf{1. Extraction}\\LLM Llama~3.1\\(\texttt{llm\_parser.py})};
+  \node[stage, fill=orange!12] (s2) at (7.2,0)  {\textbf{2. Raisonnement}\\règles symboliques\\(\texttt{ai\_reasoner.py})};
+  \node[stage, fill=yellow!15] (s3) at (10.8,0) {\textbf{3. Scores}\\charge, ressources,\\criticité (\texttt{scoring.py})};
+  \node[stage, fill=purple!10] (s4) at (14.4,0) {\textbf{4. Classification}\\Gradient Boosting\\(\texttt{predict\_vm.py})};
+  \node[stage, fill=blue!10]   (s5) at (18.0,0) {\textbf{5. Ajustement}\\et configuration\\prête à déployer};
+
+  \foreach \a/\b in {s0/s1,s1/s2,s2/s3,s3/s4,s4/s5}{\draw[arr] (\a) -- (\b);}
+
+  \node[io, below=0.25cm of s1] {JSON : type d'application, utilisateurs, budget, performance, stockage};
+  \node[io, below=0.25cm of s2] {valeurs corrigées : trafic, performance, stockage};
+  \node[io, below=0.25cm of s3] {3 scores de 1 à 10};
+  \node[io, below=0.25cm of s4] {profil + probabilités (confiance)};
+  \node[io, below=0.25cm of s5] {flavor, disque, coût, explication};
+\end{tikzpicture}}
+\caption{Pipeline hybride du moteur de recommandation IA}
+\label{fig:ai_pipeline}
+\end{figure}
+
+La figure~\ref{fig:ai_flow} présente les échanges entre les composants lors d'une
+recommandation. Les flèches pleines représentent les requêtes et les flèches en
+pointillés les réponses ; les numéros indiquent l'ordre des échanges.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, rounded corners=3pt, minimum width=3cm,
+              minimum height=1.4cm, align=center, font=\small},
+  arr/.style={-{Stealth}, thick},
+  ret/.style={-{Stealth}, thick, dashed},
+  lbl/.style={font=\scriptsize, align=center},
+]
+  \node[box, fill=green!10]  (user) at (0,0)    {Utilisateur\\(langage naturel)};
+  \node[box, fill=orange!10] (be)   at (5.5,0)  {Backend\\FastAPI};
+  \node[box, fill=purple!10] (ai)   at (11,0)   {Moteur IA\\hybride};
+  \node[box, fill=blue!10]   (map)  at (16.5,0) {Règles + scores\\+ modèle ML};
+  \node[box, fill=gray!10]   (oll)  at (11,-3.4){Ollama\\llama3.1};
+
+  \draw[arr] ([yshift=0.3cm]user.east) -- node[lbl, above]{\textcircled{\scriptsize 1} POST\\/api/ai/recommend} ([yshift=0.3cm]be.west);
+  \draw[arr] ([yshift=0.3cm]be.east)   -- node[lbl, above]{\textcircled{\scriptsize 2} proxy} ([yshift=0.3cm]ai.west);
+  \draw[arr] ([xshift=-0.5cm]ai.south) -- node[lbl, left]{\textcircled{\scriptsize 3} prompt} ([xshift=-0.5cm]oll.north);
+  \draw[ret] ([xshift=0.5cm]oll.north) -- node[lbl, right]{\textcircled{\scriptsize 4} JSON} ([xshift=0.5cm]ai.south);
+  \draw[arr] ([yshift=0.3cm]ai.east)   -- node[lbl, above]{\textcircled{\scriptsize 5} caractéristiques} ([yshift=0.3cm]map.west);
+
+  \draw[ret] ([yshift=-0.3cm]map.west) -- node[lbl, below]{\textcircled{\scriptsize 6} profil + confiance} ([yshift=-0.3cm]ai.east);
+  \draw[ret] ([yshift=-0.3cm]ai.west)  -- node[lbl, below]{\textcircled{\scriptsize 7} recommandation} ([yshift=-0.3cm]be.east);
+  \draw[ret] ([yshift=-0.3cm]be.west)  -- node[lbl, below]{\textcircled{\scriptsize 8} résultat} ([yshift=-0.3cm]user.east);
+\end{tikzpicture}}
+\caption{Flux de données de la recommandation IA}
+\label{fig:ai_flow}
+\end{figure}
+
+% =============================================================================
+\section{Réalisation}
+% =============================================================================
+
+\subsection{Moteur de Recommandation IA}
+
+\paragraph{Étape 1 --- Extraction par le LLM.}
+Le module \texttt{llm\_parser.py} envoie la description de l'utilisateur au modèle
+Llama~3.1 servi localement par Ollama (\texttt{http://localhost:11434}). Le prompt
+système impose une sortie strictement JSON et définit les valeurs autorisées pour
+chaque champ : \texttt{application\_type} (web, ecommerce, database, ai, test,
+university\_app, research, devops), \texttt{traffic\_level}, \texttt{budget},
+\texttt{performance\_level}, \texttt{expected\_users} et \texttt{storage\_need}. Il
+contient également des règles de correspondance sémantique en français et en anglais
+(par exemple « étudiants, campus » $\rightarrow$ \texttt{university\_app}). La
+réponse est ensuite validée : toute valeur hors domaine est remplacée par une valeur
+par défaut, et un besoin de stockage jugé irréaliste pour le type d'application est
+ignoré. Si Ollama est indisponible, des valeurs par défaut sont utilisées, ce qui
+garantit que le service répond toujours.
+
+\paragraph{Étape 2 --- Raisonnement symbolique.}
+Le module \texttt{ai\_reasoner.py} recalcule de façon déterministe les champs que le
+LLM estime mal : le niveau de trafic est déduit du nombre d'utilisateurs, le niveau
+de performance est relevé pour les applications critiques (base de données, IA,
+recherche, e-commerce) à forte charge, et le besoin de stockage est estimé à partir
+du type d'application et du nombre d'utilisateurs.
+
+\paragraph{Étape 3 --- Calcul des scores.}
+Le module \texttt{scoring.py} convertit chaque caractéristique en note de 1 à 10
+(utilisateurs $u$, trafic $t$, performance $p$, stockage $s$, budget $b$) et applique
+un poids $w$ propre au type d'application (de 0,7 pour un environnement de test à
+1,8 pour l'IA). Trois scores bornés entre 1 et 10 en sont déduits :
+\begin{align*}
+  W &= \mathrm{round}\big((0{,}45\,u + 0{,}30\,t + 0{,}25\,p)\times w\big) && \text{(charge)}\\
+  R &= \mathrm{round}\big(0{,}35\,p + 0{,}25\,s + 0{,}25\,u + 0{,}15\,b\big) && \text{(ressources)}\\
+  C &= \mathrm{round}\big(0{,}50\,W + 0{,}30\,R + 0{,}20\,p\big) && \text{(criticité)}
+\end{align*}
+
+\paragraph{Étape 4 --- Classification par apprentissage automatique.}
+Le choix final du profil de VM est confié à un classifieur \textit{Gradient
+Boosting}~\cite{friedman_gbm} (bibliothèque scikit-learn~\cite{sklearn}) entraîné sur un jeu de données de cas de charge de
+travail étiquetés (\texttt{vm\_recommendation\_dataset.csv}). Chaque exemple associe
+les caractéristiques précédentes et les trois scores à l'un des 16 profils de VM
+disponibles, répartis en trois familles : usage général (9 profils), mémoire
+optimisée (4 profils) et GPU (3 profils). Le tableau~\ref{tab:ml_config} résume la
+configuration du modèle.
+
+\begin{table}[H]
+\centering
+\caption{Configuration du modèle de classification}
+\label{tab:ml_config}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Élément} & \textbf{Valeur} \\
+\midrule
+Algorithme & \texttt{GradientBoostingClassifier} (scikit-learn) \\
+Hyperparamètres & 300 estimateurs, taux d'apprentissage 0,05, profondeur maximale 5 \\
+Variables catégorielles & type d'application, trafic, budget, performance (encodage \textit{one-hot}) \\
+Variables numériques & utilisateurs, stockage, scores $W$, $R$, $C$, poids d'application, score de budget \\
+Classe prédite & profil de VM (16 classes) \\
+Évaluation & validation croisée stratifiée à 5 plis (exactitude) \\
+Persistance & modèle sérialisé \texttt{models/vm\_recommender.pkl}, réentraîné automatiquement au démarrage s'il est absent \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Étape 5 --- Ajustement et configuration.}
+Lorsque le modèle hésite (probabilité maximale inférieure à 60~\%) pour une charge
+critique (base de données, IA, recherche) avec un budget élevé, le profil est
+surclassé d'un niveau afin d'éviter le sous-dimensionnement. Le moteur construit
+ensuite une configuration directement exploitable par l'assistant (flavor, taille et
+type de disque, image, zone, coût mensuel estimé) accompagnée d'une explication
+textuelle des scores. La figure~\ref{fig:ai_recommendation} présente la page de
+recommandation correspondante.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/ai-recommendation.png}
+\caption{Page de recommandation IA --- l'utilisateur saisit sa description de charge de travail, le système retourne la spécification de VM recommandée avec le score de confiance}
+\label{fig:ai_recommendation}
+\end{figure}
+
+\subsection{Terminal SSH dans le Navigateur}
+
+La fonctionnalité de terminal SSH offre un accès shell root à toute VM provisionnée
+directement dans le navigateur, sans nécessiter l'installation d'un client SSH ni
+la gestion de clés privées. L'implémentation repose sur deux composants :
+
+\begin{itemize}
+  \item \textbf{Frontend :} la bibliothèque \texttt{xterm.js} rend un émulateur de
+        terminal dans le navigateur et se connecte au backend via une connexion
+        WebSocket.
+  \item \textbf{Backend (\texttt{api/ssh.py}) :} l'endpoint WebSocket
+        \texttt{/api/ssh/ws} accepte la connexion, reçoit les paramètres de
+        connexion dans un premier message JSON, ouvre une session SSH Paramiko vers
+        la VM cible, démarre un shell interactif (\texttt{invoke\_shell}) et transfère
+        les octets de manière bidirectionnelle entre le WebSocket et le canal SSH.
+\end{itemize}
+
+La figure~\ref{fig:ssh_terminal_vm} montre le terminal obtenu.
+
+\screenshot{ssh-terminal-vm.png}{Terminal SSH dans le navigateur affichant un shell root sur une VM HCS provisionnée}{fig:ssh_terminal_vm}
+
+\subsection{Supervision Netdata}
+
+Après le provisionnement de la VM, un second thread d'arrière-plan attend la fin du
+démarrage, se connecte à la VM via SSH et installe l'agent Netdata :
+
+\begin{lstlisting}[language=bash, caption={Commande d'installation de Netdata (exécutée via SSH)},
+                   label={lst:netdata_install}]
+bash <(curl -Ss https://my-netdata.io/kickstart.sh) --non-interactive
+\end{lstlisting}
+
+L'agent expose une API REST sur le port 19999 ; son URL est enregistrée dans la
+colonne \texttt{netdata\_url} de la VM. Plutôt que d'intégrer le tableau de bord
+Netdata complet, la plateforme propose une page de supervision simplifiée : l'endpoint
+\texttt{GET /api/monitoring/\{vm\_id\}} interroge l'API Netdata
+(\texttt{system.cpu}, \texttt{system.ram}, \texttt{system.net}), extrait les
+20 derniers points de chaque série et renvoie quatre courbes (CPU, RAM, réseau
+entrant, réseau sortant). Le frontend les affiche sous forme de graphiques
+(bibliothèque Recharts) rafraîchis toutes les 10 secondes.
+
+\subsection{Marketplace de VM}
+
+La page marketplace (\texttt{frontend/app/marketplace/}) affiche un catalogue de
+modèles de VM préconfigurés (ex. : \og{} Station Data Science \fg{}, \og{} Serveur Web \fg{},
+\og{} Nœud ML Haute Mémoire \fg{}) avec les flavors recommandés, le système d'exploitation,
+la taille du disque et le coût estimé. La sélection d'un modèle pré-remplit l'assistant
+de création de VM. La figure~\ref{fig:marketplace} présente cette page.
+
+\screenshot{marketplace.png}{Page marketplace --- catalogue de modèles de VM préconfigurés}{fig:marketplace}
+
+\subsection{Difficultés Rencontrées}
+
+\begin{itemize}
+  \item \textbf{Sorties imprécises du LLM :} Llama~3.1 retournait parfois du texte
+        autour du JSON ou des valeurs incohérentes (stockage de plusieurs téraoctets
+        pour un site web). Résolu par un prompt plus strict, une extraction robuste du
+        bloc JSON et la validation systématique de chaque champ.
+  \item \textbf{Dépendance à Ollama :} une indisponibilité du LLM bloquait toute
+        recommandation. Résolu par des valeurs par défaut de repli et par l'ajout
+        d'une couche de règles qui ne dépend pas du LLM.
+  \item \textbf{Sous-dimensionnement des charges critiques :} pour certains cas
+        ambigus, le classifieur proposait un profil trop modeste. Résolu par la règle
+        de surclassement en cas de faible confiance.
+  \item \textbf{Disponibilité de Netdata :} l'installation ne peut démarrer qu'une
+        fois la VM entièrement démarrée. Une attente de deux minutes a été introduite
+        avant la connexion SSH.
+\end{itemize}
+
+\section{Conclusion}
+
+Le Sprint~2 a rendu la plateforme plus accessible aux utilisateurs non experts grâce
+à la recommandation IA, et plus complète grâce au terminal SSH, à la supervision et à
+la marketplace. Le chapitre suivant présente le Sprint~3, consacré au provisionnement
+de clusters Kubernetes k3s et à l'intégration du contrôleur d'autoguérison.

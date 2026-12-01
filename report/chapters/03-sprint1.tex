@@ -1,0 +1,362 @@
+\chapter{Sprint 1 : Authentification et Provisionnement de Machines Virtuelles}
+\label{chap:sprint1}
+
+\section{Introduction}
+
+Après le Sprint~0 consacré à l'analyse et à la spécification des besoins, ce chapitre
+présente le premier sprint de développement. Son objectif est de livrer un flux
+complet de bout en bout, de l'inscription de l'utilisateur jusqu'à une machine
+virtuelle provisionnée et opérationnelle sur HCS, incluant le paiement Stripe et la
+diffusion en temps réel de la progression du provisionnement. Nous présentons
+successivement le backlog du sprint, l'analyse des cas d'utilisation, la conception
+détaillée, puis la réalisation du sprint.
+
+% =============================================================================
+\section{Backlog du Sprint}
+% =============================================================================
+
+Lors de la réunion de lancement du sprint, nous avons retenu dans le backlog produit
+tout ce qui était nécessaire pour qu'un utilisateur puisse, à la fin du sprint, créer
+son compte et obtenir une VM qui fonctionne. L'effort de chaque histoire a été estimé
+en points (1, 2, 3, 5, 8 ou 13) : plus l'histoire comporte d'inconnues, plus la valeur
+est élevée --- d'où les 13 points attribués au provisionnement Terraform, première
+interaction réelle avec HCS. Le tableau~\ref{tab:sprint1_backlog} présente le
+résultat.
+
+\begin{table}[H]
+\centering
+\caption{Backlog du Sprint 1}
+\label{tab:sprint1_backlog}
+\begin{tabularx}{\linewidth}{lXcc}
+\toprule
+\textbf{ID} & \textbf{Histoire utilisateur} & \textbf{Priorité} & \textbf{Estimation} \\
+\midrule
+US-01 & En tant que visiteur, je veux m'inscrire et me connecter avec un e-mail et un mot de passe afin d'accéder à la plateforme & Haute & 5 \\
+US-02 & En tant qu'utilisateur, je veux configurer une VM via un assistant multi-étapes afin de choisir ses caractéristiques & Haute & 8 \\
+US-03 & En tant qu'utilisateur, je veux payer ma VM via un formulaire Stripe afin de lancer sa création & Haute & 5 \\
+US-04 & En tant qu'utilisateur, je veux que ma VM soit provisionnée automatiquement sur HCS afin de ne pas dépendre d'un administrateur & Haute & 13 \\
+US-05 & En tant qu'utilisateur, je veux suivre la progression du provisionnement en temps réel afin de connaître l'état de ma demande & Moyenne & 5 \\
+US-06 & En tant qu'utilisateur, je veux recevoir un e-mail de confirmation afin de conserver les informations d'accès & Basse & 2 \\
+US-07 & En tant qu'utilisateur, je veux consulter et supprimer mes VM dans un tableau de bord afin de gérer mes ressources & Haute & 5 \\
+\midrule
+\multicolumn{3}{r}{\textbf{Total}} & \textbf{43} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Analyse}
+% =============================================================================
+
+\subsection{Diagramme de Cas d'Utilisation Raffiné}
+
+Par rapport au diagramme global du chapitre précédent, le cas « Provisionner une VM »
+est ici découpé en ses trois étapes obligatoires --- configuration, paiement et suivi
+--- reliées par des relations d'inclusion (figure~\ref{fig:uc_sprint1}). Les acteurs secondaires
+\textit{Stripe} et \textit{Cloud HCS} représentent les systèmes externes sollicités
+par la plateforme.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+  % Frontière du système
+  \draw[ucsys] (-3.4,3.1) rectangle (8.4,-6.6);
+  \node[font=\small\bfseries, anchor=north west] at (-3.3,3.05) {VM Marketplace --- Sprint 1};
+
+  % Acteurs
+  \ucactor{vis}{(-6,1.0)}{Visiteur}
+  \ucactor{usr}{(-6,-3.6)}{Utilisateur\\authentifié}
+  \ucactor{str}{(10.6,-2.2)}{Stripe}
+  \ucactor{hcs}{(10.6,-5.2)}{Cloud HCS}
+
+  % Cas d'utilisation
+  \node[ucase] (reg)  at (0,2.0)   {S'inscrire};
+  \node[ucase] (log)  at (0,0.8)   {Se connecter};
+  \node[ucase] (prov) at (0,-1.6)  {Provisionner une VM};
+  \node[ucase] (cfg)  at (5.6,-0.3){Configurer la VM\\via l'assistant};
+  \node[ucase] (pay)  at (5.6,-1.6){Payer via Stripe};
+  \node[ucase] (prog) at (5.6,-2.9){Suivre la progression\\(SSE)};
+  \node[ucase] (dash) at (0,-4.1)  {Consulter le\\tableau de bord};
+  \node[ucase] (del)  at (0,-5.5)  {Supprimer une VM};
+
+  % Associations
+  \draw (vis) -- (reg.west);
+  \draw (vis) -- (log.west);
+  \draw (usr) -- (prov.west);
+  \draw (usr) -- (dash.west);
+  \draw (usr) -- (del.west);
+  \draw (str) -- (pay.east);
+  \draw (hcs) -- (del.east);
+
+  % Inclusions
+  \draw[ucrel] (prov) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (cfg);
+  \draw[ucrel] (prov) -- node[ucstereo]{$\langle\langle$include$\rangle\rangle$} (pay);
+  \draw[ucrel] (prov) -- node[ucstereo, sloped]{$\langle\langle$include$\rangle\rangle$} (prog);
+  \draw[ucrel] (del.north) -- node[ucstereo, right]{$\langle\langle$extend$\rangle\rangle$} (dash.south);
+\end{tikzpicture}}
+\caption{Diagramme de cas d'utilisation raffiné --- Sprint 1}
+\label{fig:uc_sprint1}
+\end{figure}
+
+\subsection{Description Textuelle des Cas d'Utilisation}
+
+Le tableau~\ref{tab:uc_prov} décrit le cas d'utilisation principal du sprint sous la
+forme d'une description textuelle : acteurs, pré-conditions, post-conditions,
+scénario nominal et scénarios alternatifs.
+
+\begin{ucdesc}{Description textuelle du cas d'utilisation « Provisionner une VM »}{tab:uc_prov}
+Cas d'utilisation & Provisionner une VM \\
+Acteur principal & Utilisateur authentifié \\
+Acteurs secondaires & Stripe, Cloud HCS, Resend \\
+Pré-conditions & L'utilisateur est authentifié ; le quota du projet HCS n'est pas épuisé \\
+Post-conditions & La VM est en état \texttt{running} sur HCS, enregistrée en base, la supervision est installée et un e-mail de confirmation est envoyé \\
+\midrule
+Scénario nominal &
+1.~L'utilisateur ouvre l'assistant de création de VM.\newline
+2.~Il choisit le type d'instance, l'OS, le stockage, le réseau, la région et les détails de la VM.\newline
+3.~Le système affiche le récapitulatif et le prix estimé.\newline
+4.~L'utilisateur saisit ses informations de carte bancaire.\newline
+5.~Le système confirme le paiement auprès de Stripe.\newline
+6.~Le système lance le provisionnement Terraform en arrière-plan et retourne un identifiant de session.\newline
+7.~Le système diffuse la progression étape par étape via SSE.\newline
+8.~Le système enregistre la VM, installe Netdata et envoie l'e-mail de confirmation.\newline
+9.~La VM apparaît dans le tableau de bord. \\
+\midrule
+Scénarios alternatifs &
+5a.~Le paiement est refusé : un message d'erreur est affiché et aucune ressource n'est créée.\newline
+6a.~L'exécution Terraform échoue (quota, paramètre invalide) : l'étape concernée passe en erreur dans le flux SSE et le message est affiché. \\
+\end{ucdesc}
+
+% =============================================================================
+\section{Conception}
+% =============================================================================
+
+\subsection{Diagramme de Séquence --- Authentification}
+
+La figure~\ref{fig:auth_seq} suit, message par message, les deux échanges du module :
+l'inscription, où le mot de passe est haché avant d'être enregistré, puis la
+connexion, où il est vérifié avant la génération du jeton.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, fill=blue!8, minimum width=2.8cm, minimum height=0.7cm,
+              align=center, font=\small\bfseries},
+  arr/.style={-{Stealth}, thick},
+  ret/.style={-{Stealth[open]}, dashed},
+]
+  \node[box] (browser) at (0,0)    {Navigateur};
+  \node[box] (api)     at (6,0)    {FastAPI};
+  \node[box] (db)      at (11,0)   {SQLite};
+
+  % Lignes de vie
+  \draw[dashed, gray] (browser.south) -- (0,-7);
+  \draw[dashed, gray] (api.south)     -- (6,-7);
+  \draw[dashed, gray] (db.south)      -- (11,-7);
+
+  % Inscription
+  \draw[seqfrag] (-1.4,-0.6) rectangle (12.2,-3.1);
+  \node[seqfrag, fill=white, font=\scriptsize\bfseries, anchor=north west] at (-1.4,-0.6) {Inscription};
+  \draw[arr] (0,-1.2) -- node[above,font=\scriptsize]{POST /api/register \{email, mdp\}} (6,-1.2);
+  \draw[arr] (6,-1.7) -- node[above,font=\scriptsize]{INSERT utilisateur (hash bcrypt)} (11,-1.7);
+  \draw[ret] (11,-2.2) -- node[above,font=\scriptsize]{OK} (6,-2.2);
+  \draw[ret] (6,-2.7) -- node[above,font=\scriptsize]{200 \{id, email\}} (0,-2.7);
+
+  % Connexion
+  \draw[seqfrag] (-1.4,-3.5) rectangle (12.2,-6.7);
+  \node[seqfrag, fill=white, font=\scriptsize\bfseries, anchor=north west] at (-1.4,-3.5) {Connexion};
+  \draw[arr] (0,-4.1) -- node[above,font=\scriptsize]{POST /api/login \{email, mdp\}} (6,-4.1);
+  \draw[arr] (6,-4.6) -- node[above,font=\scriptsize]{SELECT utilisateur WHERE email=...} (11,-4.6);
+  \draw[ret] (11,-5.1) -- node[above,font=\scriptsize]{enregistrement utilisateur} (6,-5.1);
+  \draw[arr] (6,-5.4) -- ++(0.8,0) -- ++(0,-0.4) -- node[above,font=\scriptsize, pos=0.1, anchor=south west]{} (6,-5.8);
+  \node[font=\scriptsize, anchor=west] at (6.9,-5.6) {bcrypt.verify + signature JWT};
+  \draw[ret] (6,-6.3) -- node[above,font=\scriptsize]{200 \{access\_token, token\_type\}} (0,-6.3);
+\end{tikzpicture}
+\caption{Diagramme de séquence --- Authentification}
+\label{fig:auth_seq}
+\end{figure}
+
+\subsection{Diagramme de Séquence --- Provisionnement d'une VM}
+
+Le scénario le plus long du sprint, de la validation du paiement jusqu'à la VM
+démarrée, est détaillé à la figure~\ref{fig:vm_prov_seq}. Côté navigateur, Stripe.js
+transforme d'abord la carte en un simple identifiant (\texttt{PaymentMethod}) ;
+c'est cet identifiant que le backend utilise pour confirmer le paiement, et ce n'est
+qu'après cette confirmation que Terraform est lancé.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, fill=blue!8, minimum width=2cm, minimum height=0.7cm,
+              align=center, font=\scriptsize\bfseries},
+  arr/.style={-{Stealth}, thick},
+  ret/.style={-{Stealth[open]}, dashed},
+]
+  \node[box] (fe)  at (0,  0) {Frontend};
+  \node[box] (be)  at (4,  0) {FastAPI};
+  \node[box] (str) at (7.5,0) {Stripe};
+  \node[box] (tf)  at (11, 0) {Terraform};
+  \node[box] (hcs) at (14, 0) {HCS};
+
+  \foreach \x in {0,4,7.5,11,14}{\draw[dashed, gray] (\x,-0.35) -- (\x,-12);}
+
+  \draw[arr] (0,-1)   -- node[above,font=\scriptsize]{POST /api/payment/pay-and-create} (4,-1);
+  \draw[arr] (4,-1.8) -- node[above,font=\scriptsize]{PaymentIntent.create(confirm)} (7.5,-1.8);
+  \draw[ret] (7.5,-2.6)-- node[above,font=\scriptsize]{succeeded} (4,-2.6);
+  \draw[ret] (4,-3.4) -- node[above,font=\scriptsize]{\{session\_id\}} (0,-3.4);
+  \node[font=\scriptsize, align=left, anchor=west] at (4.1,-4.0) {thread d'arrière-plan};
+  \draw[arr] (4,-4.6) -- node[above,font=\scriptsize]{terraform init + apply} (11,-4.6);
+  \draw[arr] (11,-5.4)-- node[above,font=\scriptsize]{créer ECS + EIP} (14,-5.4);
+  \draw[ret] (14,-6.2)-- node[above,font=\scriptsize]{VM en cours d'exécution} (11,-6.2);
+  \draw[ret] (11,-7.0)-- node[above,font=\scriptsize]{ip\_publique, id\_vm} (4,-7.0);
+  \draw[arr] (0,-7.8) -- node[above,font=\scriptsize]{GET /api/payment/progress/:session} (4,-7.8);
+  \draw[ret] (4,-8.6) -- node[above,font=\scriptsize]{flux SSE (étapes)} (0,-8.6);
+  \node[font=\scriptsize, align=left, anchor=west] at (4.1,-9.2) {arrière-plan : SSH + Netdata};
+  \draw[arr] (4,-9.8) -- node[above,font=\scriptsize]{installer Netdata via SSH} (14,-9.8);
+  \draw[ret] (4,-10.6)-- node[above,font=\scriptsize]{VM enregistrée + e-mail envoyé} (0,-10.6);
+  \draw[ret] (4,-11.4)-- node[above,font=\scriptsize]{SSE : done=true} (0,-11.4);
+\end{tikzpicture}}
+\caption{Diagramme de séquence --- Provisionnement de VM}
+\label{fig:vm_prov_seq}
+\end{figure}
+
+% =============================================================================
+\section{Réalisation}
+% =============================================================================
+
+\subsection{Authentification}
+
+\paragraph{Hachage du mot de passe.} Les mots de passe des utilisateurs sont hachés
+avec bcrypt via la bibliothèque \texttt{passlib}. Le hash est stocké dans la table
+des utilisateurs ; le mot de passe en clair n'est jamais persisté.
+
+\paragraph{Jetons JWT.} Une fois le mot de passe vérifié, l'API renvoie un jeton JWT
+qui contient l'e-mail de l'utilisateur (\texttt{sub}) et son heure de fin de
+validité (\texttt{exp}), le tout signé en HS256 avec la clé secrète du serveur. Le
+navigateur garde ce jeton dans son \texttt{localStorage} et le joint ensuite à chaque
+appel, dans l'en-tête \texttt{Authorization: Bearer}. Côté backend, la dépendance FastAPI
+\texttt{get\_current\_user} décode le jeton et charge l'utilisateur correspondant pour
+chaque endpoint protégé.
+
+La figure~\ref{fig:auth_screens} présente les interfaces correspondantes :
+l'utilisateur crée d'abord son compte via le formulaire d'inscription, puis se
+connecte pour obtenir son jeton d'accès et être redirigé vers la plateforme.
+
+\begin{figure}[H]
+  \centering
+  \subscreenshot{auth-register.png}{Page d'inscription}\hfill
+  \subscreenshot{auth-login.png}{Page de connexion}
+  \caption{Interfaces d'authentification}
+  \label{fig:auth_screens}
+\end{figure}
+
+\subsection{Assistant de Configuration de VM}
+
+L'assistant est implémenté comme un formulaire React multi-étapes : sélection du type
+d'instance, du système d'exploitation, configuration du stockage, du réseau, choix de
+la région, détails de la VM, révision, puis paiement. L'état est géré globalement
+dans un contexte React \texttt{BuildVMContext}, garantissant qu'aucune donnée n'est
+perdue lors de la navigation entre les étapes. Le prix est recalculé côté client à
+chaque modification de la configuration. La figure~\ref{fig:build_vm_instance}
+présente la première étape de l'assistant.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/build-vm-instance.png}
+\caption{Assistant de configuration de VM --- Étape 1 : Sélection du type d'instance}
+\label{fig:build_vm_instance}
+\end{figure}
+
+La figure~\ref{fig:build_vm_steps} présente les étapes suivantes de l'assistant.
+
+\begin{figure}[H]
+  \centering
+  \subscreenshot{build-vm-os.png}{Étape 2 : système d'exploitation}\hfill
+  \subscreenshot{build-vm-storage.png}{Étape 3 : stockage}\\[0.6em]
+  \subscreenshot{build-vm-network.png}{Étape 4 : réseau}\hfill
+  \subscreenshot{build-vm-region.png}{Étape 5 : région}\\[0.6em]
+  \subscreenshot{build-vm-details.png}{Étape 6 : détails de la VM}\hfill
+  \subscreenshot{build-vm-review.png}{Étape 7 : révision}
+  \caption{Assistant de configuration de VM --- étapes 2 à 7}
+  \label{fig:build_vm_steps}
+\end{figure}
+
+Les images de VM sont répertoriées avec leurs UUID HCS directement dans le frontend.
+Le catalogue distingue les images disponibles de celles marquées \texttt{needs\_id}
+(UUID non encore attribué dans l'environnement HCS de production).
+
+\subsection{Pipeline de Provisionnement}
+
+\paragraph{Modèle Terraform.}
+Chaque VM possède son propre répertoire d'état Terraform à
+\texttt{terraform\_states\brsl <id\_vm\_cloud>\brsl}. Le modèle
+(\texttt{terraform\_test\brsl main.tf})
+déclare une \texttt{hcs\_ecs\_compute\_instance} avec un disque système, un EIP
+(\texttt{hcs\_vpc\_eip}) et une association EIP. Le flavor est résolu par nom ou par
+ID via une requête de source de données sur tous les flavors HCS disponibles. Les
+variables propres à chaque VM sont écrites dans un fichier
+\texttt{.auto.tfvars.json}, chargé automatiquement par Terraform.
+
+\paragraph{Authentification SSH root via cloud-init.}
+Les images Ubuntu 22.04 sur HCS imposent \texttt{PasswordAuthentication no} par
+défaut. Le champ \texttt{user\_data} passe un script bash à \texttt{cloud-init} au
+premier démarrage pour réactiver le SSH root par mot de passe, permettant au backend
+de se connecter pour l'installation de Netdata.
+
+\paragraph{Suivi de progression.}
+La progression du provisionnement est suivie dans un dictionnaire Python en mémoire
+\texttt{progress\_store} dans \texttt{backend/app/api/payment.py}. Cinq étapes sont
+définies (vérification du paiement, initialisation de l'environnement, configuration
+de la sécurité, génération des accès, finalisation) et sont mises à jour par le thread
+d'arrière-plan. Le frontend suit le flux SSE
+\texttt{GET /api/payment/progress/:session\_id} et affiche un indicateur d'étapes
+(figure~\ref{fig:build_vm_progress}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{assets/screenshots/build-vm-progress.png}
+\caption{Indicateur de progression SSE en temps réel lors du provisionnement de VM}
+\label{fig:build_vm_progress}
+\end{figure}
+
+\subsection{Tableau de Bord}
+
+Le tableau de bord (\texttt{frontend/app/dashboard/}) liste toutes les VM appartenant
+à l'utilisateur authentifié. Chaque carte VM affiche le statut, l'IP publique, le
+flavor, la date de création et des boutons d'action pour le SSH, la supervision et
+la suppression, comme le montre la figure~\ref{fig:dashboard_vms}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/dashboard-vms.png}
+\caption{Tableau de bord utilisateur --- liste des VM avec boutons d'action}
+\label{fig:dashboard_vms}
+\end{figure}
+
+\subsection{Difficultés Rencontrées}
+
+\begin{itemize}
+  \item \textbf{Nom vs.\ ID de flavor :} l'assistant manipule des noms lisibles comme
+        \texttt{c7.large.4}, alors que HCS n'accepte que l'identifiant UUID
+        correspondant. Pour faire le lien, le modèle Terraform interroge
+        \texttt{data.hcs\_ecs\_compute\_flavors.all} et retient l'entrée dont le nom
+        ou l'identifiant correspond.
+  \item \textbf{Type d'EIP incorrect :} le type d'IP publique \texttt{5\_bgp} utilisé
+        dans certains exemples Terraform n'est pas valide sur le déploiement HCS MESRS ;
+        le type correct est \texttt{External-01}. Résolu en lisant les valeurs de
+        l'interface portail HCS.
+  \item \textbf{Durée du provisionnement :} l'exécution de \texttt{terraform apply}
+        prend plusieurs minutes. L'exécuter dans la requête HTTP aurait bloqué
+        l'API ; elle a donc été déplacée dans un thread d'arrière-plan, couplé au
+        flux SSE pour informer l'utilisateur.
+\end{itemize}
+
+\section{Conclusion}
+
+Le Sprint~1 a établi le socle de la plateforme : authentification sécurisée,
+assistant de configuration, paiement Stripe, provisionnement Terraform sur HCS avec
+suivi SSE et tableau de bord de gestion des VM. Le chapitre suivant présente le
+Sprint~2, qui enrichit cette base avec la recommandation IA, l'accès SSH et la
+supervision.

@@ -21,7 +21,7 @@ provisionnement cloud réel comme principale preuve de validation.
 \toprule
 \textbf{Composant} & \textbf{Configuration} \\
 \midrule
-Région HCS & \texttt{tn-global-1}, projet « Marketplace » \\
+Région HCS & \texttt{tn-global-1}, projet \og{} Marketplace \fg{} \\
 Réseau & VPC avec sous-réseau \texttt{47a8cd69-519b-45fe-845b-23704f01ace6} \\
 Images OS testées & Ubuntu 22.04 LTS (UUID HCS) \\
 Flavor maître & \texttt{c7n.xlarge.4} (4 vCPU, 16 Go RAM) \\
@@ -83,7 +83,7 @@ TC-V09 & Carte Stripe invalide rejetée & Erreur 400, aucun provisionnement lanc
 \end{tabularx}
 \end{table}
 
-\screenshotplaceholder{Console HCS ECS affichant une instance VM provisionnée en état Running}
+\screenshot{hcs-console-vm-running.png}{Console HCS ECS affichant une instance VM provisionnée en état Running}{fig:hcs_console_vm}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Tests de Recommandation IA}
@@ -99,14 +99,14 @@ TC-V09 & Carte Stripe invalide rejetée & Erreur 400, aucun provisionnement lanc
 \midrule
 TC-IA01 & Décrire une charge de travail d'entraînement ML & Flavor haut niveau recommandé & \cmark \\
 TC-IA02 & Décrire un serveur web statique & Flavor bas niveau (1--2 vCPU) & \cmark \\
-TC-IA03 & Description vague (ex. : « quelque chose de rapide ») & Score de confiance faible ($<0,5$) & \cmark \\
+TC-IA03 & Description vague (ex. : \og{} quelque chose de rapide \fg{}) & Score de confiance faible ($<0,5$) & \cmark \\
 TC-IA04 & Moteur IA hors ligne & Erreur 503 retournée par le backend & \cmark \\
 TC-IA05 & Recommandation pré-remplit l'assistant & Assistant ouvert avec les specs correctes & \cmark \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\screenshotplaceholder{Résultat de recommandation IA --- analyse de charge de travail et flavor recommandé pour un entraînement de machine learning}
+\screenshot{ai-recommendation-ml.png}{Résultat de recommandation IA --- analyse de charge de travail et flavor recommandé pour un entraînement de machine learning}{fig:ai_reco_ml}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Tests du Terminal SSH}
@@ -128,7 +128,7 @@ TC-S04 & Fermer l'onglet du navigateur & WebSocket et canal SSH fermés côté s
 \end{tabularx}
 \end{table}
 
-\screenshotplaceholder{Terminal SSH dans le navigateur affichant une session shell root interactive sur une VM HCS}
+\screenshot{ssh-terminal-commands.png}{Terminal SSH dans le navigateur affichant une session shell root interactive sur une VM HCS}{fig:ssh_terminal_test}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Tests du Cluster k3s}
@@ -143,7 +143,7 @@ TC-S04 & Fermer l'onglet du navigateur & WebSocket et canal SSH fermés côté s
 \textbf{TC} & \textbf{Cas de test} & \textbf{Attendu} & \textbf{Résultat} \\
 \midrule
 TC-K01 & Compléter l'assistant cluster + paiement & Session ID retournée & \cmark \\
-TC-K02 & Flux de progression SSE & Toutes les étapes atteignent l'état « complet » & \cmark \\
+TC-K02 & Flux de progression SSE & Toutes les étapes atteignent l'état \og{} complet \fg{} & \cmark \\
 TC-K03 & Instance ECS maître créée sur HCS & ECS en état Running avec EIP & \cmark \\
 TC-K04 & Instance ECS worker créée (sans EIP) & ECS en état Running, IP privée uniquement & \cmark \\
 TC-K05 & Le worker accède à Internet via le NAT maître & Installation k3s agent réussie sur le worker & \cmark \\
@@ -179,16 +179,16 @@ Kubernetes control plane is running at https://193.95.30.249:6443
 CoreDNS is running at https://193.95.30.249:6443/api/v1/namespaces/...
 \end{lstlisting}
 
-\screenshotplaceholder{kubectl get nodes --- les deux nœuds k3s en statut Ready avec la version v1.31.4+k3s1}
+\screenshot{kubectl-get-nodes.png}{kubectl get nodes --- les deux nœuds k3s en statut Ready avec la version v1.31.4+k3s1}{fig:kubectl_nodes}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Tests d'Autoguérison et de Synchronisation}
+\section{Tests d'Intégration de l'Autoguérison}
 % ─────────────────────────────────────────────────────────────────────────────
 
 \begin{table}[H]
 \centering
-\caption{Résultats des tests d'autoguérison et de synchronisation}
-\label{tab:selfheal_sync_tests}
+\caption{Résultats des tests d'intégration de l'autoguérison}
+\label{tab:selfheal_tests}
 \begin{tabularx}{\linewidth}{lXll}
 \toprule
 \textbf{TC} & \textbf{Cas de test} & \textbf{Attendu} & \textbf{Résultat} \\
@@ -196,10 +196,6 @@ CoreDNS is running at https://193.95.30.249:6443/api/v1/namespaces/...
 TC-SH01 & Activer l'autoguérison dans l'assistant + paiement & Option incluse dans le total (\$15/mois) & \cmark \\
 TC-SH02 & Enregistrement spoke auprès du hub après provisionnement & Statut \texttt{registered} en BD & \cmark \\
 TC-SH03 & Cluster provisionné sans autoguérison & Champ \texttt{enable\_self\_healing} = false & \cmark \\
-TC-SY01 & Sync : VM supprimée depuis la console HCS & Enregistrement VM supprimé de la BD & \cmark \\
-TC-SY02 & Sync : cluster supprimé hors plateforme & Enregistrement cluster supprimé de la BD & \cmark \\
-TC-SY03 & Import : répertoire Terraform sans fiche BD & Enregistrement stub créé avec IP et config & \cmark \\
-TC-SY04 & Import : répertoire Terraform avec état vide & Aucun enregistrement créé & \cmark \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -227,8 +223,8 @@ Terminal SSH navigateur et supervision Netdata
   & TC-S01 à TC-S04 validés ; Netdata installé et accessible & \cmark Atteint \\
 Provisionnement cluster k3s avec réseau pour workers privés
   & TC-K01 à TC-K11 validés ; cluster 2 nœuds Ready sur HCS & \cmark Atteint \\
-Autoguérison hub-spoke et synchronisation cloud
-  & TC-SH01 à TC-SH03 et TC-SY01 à TC-SY04 validés & \cmark Atteint \\
+Intégration de l'autoguérison hub-spoke (option)
+  & TC-SH01 à TC-SH03 validés & \cmark Atteint \\
 Validation bout en bout sur HCS de production
   & Tous les tests réalisés sur \textit{mesrscloud.rnu.tn} & \cmark Atteint \\
 \bottomrule

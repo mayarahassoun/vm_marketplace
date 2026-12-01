@@ -46,26 +46,26 @@ def infer_storage_need(
 
 
 APP_TYPE_LABELS = {
-    "test": "application de test",
-    "web": "application web",
-    "university_app": "application universitaire",
-    "ecommerce": "plateforme e-commerce",
-    "database": "base de donnees",
-    "ai": "application d'intelligence artificielle",
-    "research": "environnement de recherche",
-    "devops": "environnement DevOps",
+    "test": "test application",
+    "web": "web application",
+    "university_app": "university platform",
+    "ecommerce": "e-commerce platform",
+    "database": "database server",
+    "ai": "AI/ML application",
+    "research": "research environment",
+    "devops": "DevOps environment",
 }
 
 TRAFFIC_LABELS = {
-    "low": "faible",
-    "medium": "moyen",
-    "high": "eleve",
+    "low": "low",
+    "medium": "moderate",
+    "high": "high",
 }
 
 PERFORMANCE_LABELS = {
-    "basic": "basique",
-    "balanced": "equilibre",
-    "performance": "eleve",
+    "basic": "basic",
+    "balanced": "balanced",
+    "performance": "high-performance",
 }
 
 
@@ -81,7 +81,7 @@ def reason_about_request(parsed_need: dict) -> dict:
     if inferred_traffic != result["traffic_level"]:
         traffic_label = TRAFFIC_LABELS.get(inferred_traffic, inferred_traffic)
         steps.append(
-            f"Le trafic a ete estime comme {traffic_label} a partir de {expected_users} utilisateurs."
+            f"Traffic estimated as {traffic_label} based on {expected_users} users."
         )
         result["traffic_level"] = inferred_traffic
 
@@ -93,7 +93,7 @@ def reason_about_request(parsed_need: dict) -> dict:
         app_label = APP_TYPE_LABELS.get(application_type, application_type)
         perf_label = PERFORMANCE_LABELS.get(inferred_perf, inferred_perf)
         steps.append(
-            f"Le niveau de performance a ete ajuste a {perf_label} pour une {app_label}."
+            f"Performance level adjusted to {perf_label} for a {app_label}."
         )
         result["performance_level"] = inferred_perf
 
@@ -105,7 +105,7 @@ def reason_about_request(parsed_need: dict) -> dict:
     if inferred_storage != int(result["storage_need"]) or int(result["storage_need"]) == 0:
         app_label = APP_TYPE_LABELS.get(application_type, application_type)
         steps.append(
-            f"Le stockage a ete ajuste a {inferred_storage} GB pour une {app_label}."
+            f"Storage adjusted to {inferred_storage} GB for a {app_label}."
         )
         result["storage_need"] = inferred_storage
 
@@ -118,7 +118,7 @@ def reason_about_request(parsed_need: dict) -> dict:
         if workload not in ["high", "critical"]:
             app_label = APP_TYPE_LABELS.get(application_type, application_type)
             steps.append(
-                f"Le budget a ete ramene a moyen car une {app_label} ne necessite pas de ressources GPU."
+                f"Budget adjusted to medium as a {app_label} does not require GPU resources."
             )
             result["budget"] = "medium"
 

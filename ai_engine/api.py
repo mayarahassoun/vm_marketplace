@@ -64,26 +64,26 @@ class TextRecommendationRequest(BaseModel):
 
 
 APP_TYPE_LABELS = {
-    "test": "application de test",
-    "web": "application web",
-    "university_app": "application universitaire",
-    "ecommerce": "plateforme e-commerce",
-    "database": "base de donnees",
-    "ai": "application d'intelligence artificielle",
-    "research": "environnement de recherche",
-    "devops": "environnement DevOps",
+    "test": "test application",
+    "web": "web application",
+    "university_app": "university platform",
+    "ecommerce": "e-commerce platform",
+    "database": "database server",
+    "ai": "AI/ML application",
+    "research": "research environment",
+    "devops": "DevOps environment",
 }
 
 TRAFFIC_LABELS = {
-    "low": "faible",
-    "medium": "moyen",
-    "high": "eleve",
+    "low": "low",
+    "medium": "moderate",
+    "high": "high",
 }
 
 PERFORMANCE_LABELS = {
-    "basic": "basique",
-    "balanced": "equilibre",
-    "performance": "eleve",
+    "basic": "basic",
+    "balanced": "balanced",
+    "performance": "high-performance",
 }
 
 
@@ -189,34 +189,35 @@ def recommend_from_text(request: TextRecommendationRequest):
     highest_score = max(workload_score, resource_score, criticality_score)
     if highest_score >= 8:
         score_note = (
-            "Ces scores indiquent un besoin eleve, ce qui justifie une VM plus puissante "
-            "pour eviter le sous-dimensionnement."
+            "These scores indicate a high-demand workload, justifying a more powerful VM "
+            "to avoid under-provisioning."
         )
     elif highest_score >= 5:
         score_note = (
-            "Ces scores indiquent un besoin intermediaire, ce qui justifie une VM equilibree "
-            "entre performance et cout."
+            "These scores indicate a moderate workload, justifying a balanced VM "
+            "between performance and cost."
         )
     else:
         score_note = (
-            "Ces scores indiquent un besoin modere, ce qui evite de choisir une VM trop grande."
+            "These scores indicate a light workload, allowing a cost-effective VM "
+            "without over-provisioning."
         )
 
     decision_summary = {
         "why_this_flavor": (
-            f"La configuration {vm_config['flavor_id']} a ete selectionnee car la demande "
-            f"correspond a une {app_label} avec environ {reasoned['expected_users']} "
-            f"utilisateurs, un trafic {traffic_label}, un besoin de performance "
-            f"{performance_label} et {reasoned['storage_need']} GB de stockage."
+            f"The {vm_config['flavor_id']} configuration was selected because the request "
+            f"corresponds to a {app_label} with approximately {reasoned['expected_users']} "
+            f"users, {traffic_label} traffic, {performance_label} performance requirements "
+            f"and {reasoned['storage_need']} GB of storage."
         ),
         "score_interpretation": (
-            f"Le moteur estime la charge a {workload_score}/10, le besoin en ressources "
-            f"a {resource_score}/10 et la criticite a {criticality_score}/10. "
+            f"The engine estimated the workload at {workload_score}/10, resource needs "
+            f"at {resource_score}/10 and criticality at {criticality_score}/10. "
             f"{score_note}"
         ),
         "deployment_note": (
-            "Cette recommandation represente le profil techniquement adapte. "
-            "Le deploiement reel peut toutefois dependre du quota disponible sur le cloud."
+            "This recommendation represents the technically optimal profile. "
+            "Actual deployment may depend on available quotas on the HCS cloud."
         ),
     }
 

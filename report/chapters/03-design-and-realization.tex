@@ -2,8 +2,9 @@
 
 \section{Introduction}
 
-Ce chapitre documente les trois sprints de développement à travers lesquels
-VM Marketplace a été construite. Chaque section de sprint s'ouvre sur son objectif et
+Après le Sprint~0 consacré à l'analyse et à la spécification des besoins (chapitre
+précédent), ce chapitre documente les trois sprints de développement à travers
+lesquels VM Marketplace a été construite. Chaque section de sprint s'ouvre sur son objectif et
 son backlog, détaille les décisions de conception et les artefacts d'implémentation
 clés, et se clôt par les difficultés rencontrées et la façon dont elles ont été
 résolues.
@@ -89,6 +90,18 @@ La figure~\ref{fig:auth_seq} présente le diagramme de séquence d'authentificat
 \label{fig:auth_seq}
 \end{figure}
 
+La figure~\ref{fig:auth_screens} présente les interfaces correspondantes :
+l'utilisateur crée d'abord son compte via le formulaire d'inscription, puis se
+connecte pour obtenir son jeton d'accès et être redirigé vers la plateforme.
+
+\begin{figure}[H]
+  \centering
+  \subscreenshot{auth-register.png}{Page d'inscription}\hfill
+  \subscreenshot{auth-login.png}{Page de connexion}
+  \caption{Interfaces d'authentification}
+  \label{fig:auth_screens}
+\end{figure}
+
 \subsection{Assistant de Configuration de VM}
 
 L'assistant est implémenté comme un formulaire React multi-étapes en sept étapes :
@@ -98,7 +111,26 @@ est géré globalement dans un contexte React \texttt{BuildVMContext}
 (\texttt{frontend/BuildVMContext.tsx}), garantissant qu'aucune donnée n'est perdue
 lors de la navigation entre les étapes.
 
-\screenshotplaceholder{Assistant de configuration de VM en plusieurs étapes --- Étape 1 : Sélection du type d'instance}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/build-vm-instance.png}
+\caption{Assistant de configuration de VM --- Étape 1 : Sélection du type d'instance}
+\label{fig:build_vm_instance}
+\end{figure}
+
+La figure~\ref{fig:build_vm_steps} présente les étapes suivantes de l'assistant.
+
+\begin{figure}[H]
+  \centering
+  \subscreenshot{build-vm-os.png}{Étape 2 : système d'exploitation}\hfill
+  \subscreenshot{build-vm-storage.png}{Étape 3 : stockage}\\[0.6em]
+  \subscreenshot{build-vm-network.png}{Étape 4 : réseau}\hfill
+  \subscreenshot{build-vm-region.png}{Étape 5 : région}\\[0.6em]
+  \subscreenshot{build-vm-details.png}{Étape 6 : détails de la VM}\hfill
+  \subscreenshot{build-vm-review.png}{Étape 7 : révision}
+  \caption{Assistant de configuration de VM --- étapes 2 à 7}
+  \label{fig:build_vm_steps}
+\end{figure}
 
 Les images de VM sont répertoriées avec leurs UUID HCS directement dans le frontend.
 Le catalogue distingue les images disponibles de celles marquées \texttt{needs\_id}
@@ -168,7 +200,12 @@ La progression du provisionnement est suivie dans un dictionnaire Python en mém
 jour par le thread d'arrière-plan. Le frontend suit le flux SSE
 \texttt{GET /api/payment/progress/:session\_id} et affiche un indicateur d'étapes.
 
-\screenshotplaceholder{Indicateur de progression SSE en temps réel lors du provisionnement de VM}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{assets/screenshots/build-vm-progress.png}
+\caption{Indicateur de progression SSE en temps réel lors du provisionnement de VM}
+\label{fig:build_vm_progress}
+\end{figure}
 
 \subsection{Tableau de Bord}
 
@@ -177,7 +214,12 @@ Le tableau de bord (\texttt{frontend/app/dashboard/}) liste toutes les VM appart
 flavor, la date de création et des boutons d'action pour le SSH, la supervision et
 la suppression.
 
-\screenshotplaceholder{Tableau de bord utilisateur --- liste des VM avec boutons d'action}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/dashboard-vms.png}
+\caption{Tableau de bord utilisateur --- liste des VM avec boutons d'action}
+\label{fig:dashboard_vms}
+\end{figure}
 
 \subsection{Difficultés Rencontrées dans le Sprint 1}
 
@@ -241,34 +283,49 @@ modules :
         (ex. : \texttt{c7.large.4} pour les charges de calcul moyennes).
 \end{enumerate}
 
-La figure~\ref{fig:ai_flow} présente le flux de données de la recommandation IA.
+La figure~\ref{fig:ai_flow} présente le flux de données de la recommandation IA. Les
+flèches pleines représentent les requêtes et les flèches en pointillés les réponses ;
+les numéros indiquent l'ordre des échanges.
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
   box/.style={rectangle, draw, rounded corners=3pt, minimum width=3cm,
-              minimum height=0.9cm, align=center, font=\small},
+              minimum height=1.4cm, align=center, font=\small},
   arr/.style={-{Stealth}, thick},
+  ret/.style={-{Stealth}, thick, dashed},
+  lbl/.style={font=\scriptsize, align=center},
+  num/.style={circle, draw, fill=white, inner sep=1pt, font=\tiny\bfseries},
 ]
-  \node[box, fill=green!10]  (user) at (0,0)  {Utilisateur\\(langage naturel)};
-  \node[box, fill=orange!10] (be)   at (4,0)  {Backend\\FastAPI};
-  \node[box, fill=purple!10] (ai)   at (8,0)  {Moteur IA};
-  \node[box, fill=gray!10]   (oll)  at (8,-2) {Ollama\\llama3.1};
-  \node[box, fill=blue!10]   (map)  at (12,0) {mapper.py\\flavor + specs};
+  \node[box, fill=green!10]  (user) at (0,0)    {Utilisateur\\(langage naturel)};
+  \node[box, fill=orange!10] (be)   at (5.5,0)  {Backend\\FastAPI};
+  \node[box, fill=purple!10] (ai)   at (11,0)   {Moteur IA};
+  \node[box, fill=blue!10]   (map)  at (16.5,0) {mapper.py\\flavor + specs};
+  \node[box, fill=gray!10]   (oll)  at (11,-3.4){Ollama\\llama3.1};
 
-  \draw[arr] (user) -- node[above,font=\scriptsize]{POST /api/ai/recommend} (be);
-  \draw[arr] (be)   -- node[above,font=\scriptsize]{proxy} (ai);
-  \draw[arr] (ai)   -- node[right,font=\scriptsize]{prompt} (oll);
-  \draw[arr] (oll)  -- node[right,font=\scriptsize]{JSON} (ai);
-  \draw[arr] (ai)   -- node[above,font=\scriptsize]{parse} (map);
-  \draw[arr] (map)  to[bend right=30] node[below,font=\scriptsize]{recommandation} (be);
-  \draw[arr] (be)   to[bend right=30] node[below,font=\scriptsize]{résultat} (user);
-\end{tikzpicture}
+  % Aller (flèches pleines, au-dessus)
+  \draw[arr] ([yshift=0.3cm]user.east) -- node[lbl, above]{\textcircled{\scriptsize 1} POST\\/api/ai/recommend} ([yshift=0.3cm]be.west);
+  \draw[arr] ([yshift=0.3cm]be.east)   -- node[lbl, above]{\textcircled{\scriptsize 2} proxy} ([yshift=0.3cm]ai.west);
+  \draw[arr] ([xshift=-0.5cm]ai.south) -- node[lbl, left]{\textcircled{\scriptsize 3} prompt} ([xshift=-0.5cm]oll.north);
+  \draw[ret] ([xshift=0.5cm]oll.north) -- node[lbl, right]{\textcircled{\scriptsize 4} JSON} ([xshift=0.5cm]ai.south);
+  \draw[arr] ([yshift=0.3cm]ai.east)   -- node[lbl, above]{\textcircled{\scriptsize 5} analyse} ([yshift=0.3cm]map.west);
+
+  % Retour (flèches pointillées, en dessous)
+  \draw[ret] ([yshift=-0.3cm]map.west) -- node[lbl, below]{\textcircled{\scriptsize 6} flavor} ([yshift=-0.3cm]ai.east);
+  \draw[ret] ([yshift=-0.3cm]ai.west)  -- node[lbl, below]{\textcircled{\scriptsize 7} recommandation} ([yshift=-0.3cm]be.west -| be.east);
+  \draw[ret] ([yshift=-0.3cm]be.west)  -- node[lbl, below]{\textcircled{\scriptsize 8} résultat} ([yshift=-0.3cm]user.east);
+\end{tikzpicture}}
 \caption{Flux de données de la recommandation IA}
 \label{fig:ai_flow}
 \end{figure}
 
-\screenshotplaceholder{Page de recommandation IA --- l'utilisateur saisit sa description de charge de travail, le système retourne la spécification de VM recommandée avec le score de confiance}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{assets/screenshots/ai-recommendation.png}
+\caption{Page de recommandation IA --- l'utilisateur saisit sa description de charge de travail, le système retourne la spécification de VM recommandée avec le score de confiance}
+\label{fig:ai_recommendation}
+\end{figure}
 
 \subsection{Terminal SSH dans le Navigateur}
 
@@ -289,7 +346,7 @@ L'implémentation repose sur deux composants :
         WebSocket et le canal SSH.
 \end{itemize}
 
-\screenshotplaceholder{Terminal SSH dans le navigateur affichant un shell root sur une VM HCS provisionnée}
+\screenshot{ssh-terminal-vm.png}{Terminal SSH dans le navigateur affichant un shell root sur une VM HCS provisionnée}{fig:ssh_terminal_vm}
 
 \subsection{Supervision Netdata}
 
@@ -306,26 +363,26 @@ Le tableau de bord Netdata (port 19999) est ensuite accessible à
 \texttt{netdata\_url} de la table \texttt{virtual\_machines} et affichée sous forme
 d'iframe sandboxé dans la page de supervision de la plateforme.
 
-\screenshotplaceholder{Tableau de bord de supervision Netdata intégré dans la plateforme pour une VM en cours d'exécution}
-
 \subsection{Marketplace de VM}
 
 La page marketplace (\texttt{frontend/app/marketplace/}) affiche un catalogue de
-modèles de VM préconfigurés (ex. : « Station Data Science », « Serveur Web »,
-« Nœud ML Haute Mémoire ») avec les flavors recommandés, le système d'exploitation,
+modèles de VM préconfigurés (ex. : \og{} Station Data Science \fg{}, \og{} Serveur Web \fg{},
+\og{} Nœud ML Haute Mémoire \fg{}) avec les flavors recommandés, le système d'exploitation,
 la taille du disque et le coût estimé. La sélection d'un modèle pré-remplit l'assistant
-de création de VM.
+de création de VM. La figure~\ref{fig:marketplace} présente cette page.
+
+\screenshot{marketplace.png}{Page marketplace --- catalogue de modèles de VM préconfigurés}{fig:marketplace}
 
 % =============================================================================
-\section{Sprint 3 --- Clusters k3s, Autoguérison et Synchronisation Cloud}
+\section{Sprint 3 --- Clusters k3s et Intégration de l'Autoguérison}
 % =============================================================================
 
 \subsection{Objectif du Sprint}
 
 Concevoir et implémenter un pipeline complet de provisionnement de clusters k3s
-multi-nœuds sur HCS, intégrer un terminal SSH dédié aux clusters, proposer un
-contrôleur d'autoguérison en option et ajouter des mécanismes de synchronisation
-entre la base de données et l'état Terraform réel dans le cloud.
+multi-nœuds sur HCS, ajouter un terminal SSH dédié aux clusters, et intégrer à la
+plateforme, en option, le contrôleur d'autoguérison développé par un collègue de
+l'équipe.
 
 \subsection{Backlog du Sprint}
 
@@ -343,9 +400,7 @@ US-14 & Terminé & Diffuser la progression du provisionnement k3s via SSE \\
 US-15 & Terminé & Télécharger le kubeconfig depuis le tableau de bord \\
 US-16 & Terminé & Supprimer un cluster k3s depuis le tableau de bord \\
 US-17 & Terminé & Terminal SSH navigateur vers les nœuds du cluster \\
-US-18 & Terminé & Activer l'autoguérison du cluster (contrôleur hub-spoke) \\
-US-19 & Terminé & Synchroniser la BD avec l'état Terraform réel du cloud \\
-US-20 & Terminé & Importer dans la BD les ressources cloud non enregistrées \\
+US-18 & Terminé & Activer en option l'autoguérison du cluster (intégration du contrôleur hub-spoke) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -390,34 +445,55 @@ La figure~\ref{fig:k8s_arch} illustre l'architecture réseau du cluster.
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  noeud/.style={rectangle, draw, rounded corners=3pt, minimum width=3cm,
-               minimum height=1.2cm, align=center, font=\small},
-  ext/.style={ellipse, draw, fill=blue!10, minimum width=2.5cm, align=center, font=\small},
+  noeud/.style={rectangle, draw, rounded corners=3pt, minimum width=3.4cm,
+               minimum height=1.4cm, align=center, font=\small},
+  ext/.style={ellipse, draw, fill=blue!10, minimum width=2.8cm, minimum height=1cm,
+              align=center, font=\small},
   arr/.style={-{Stealth}, thick},
-  darr/.style={-{Stealth}, thick, dashed},
+  darr/.style={-{Stealth}, thick, dashed, red!70!black},
+  sarr/.style={-{Stealth}, thick, dashed, blue!60!black},
+  lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
 ]
-  \node[ext]  (internet) at (0, 4)    {Internet};
-  \node[noeud, fill=orange!15] (maitre)  at (0, 0)
-    {Nœud Maître\\EIP : 193.95.x.x\\IP privée : 192.168.x.x};
-  \node[noeud, fill=green!10]  (worker1) at (-3.5,-3) {Worker 1\\IP privée uniquement};
-  \node[noeud, fill=green!10]  (workerN) at (3.5,-3)  {Worker N\\IP privée uniquement};
-  \node[noeud, fill=gray!10]   (backend) at (-6, 0)   {Backend\\FastAPI};
+  % Nœuds
+  \node[ext] (internet) at (0,4.6) {Internet};
+  \node[noeud, fill=orange!15] (maitre) at (0,1.2)
+    {\textbf{Nœud Maître} --- k3s server\\EIP : 193.95.x.x\\IP privée : 192.168.x.x};
+  \node[noeud, fill=green!10] (worker1) at (-4,-3.2)
+    {\textbf{Worker 1} --- k3s agent\\IP privée uniquement};
+  \node[noeud, fill=green!10] (workerN) at (4,-3.2)
+    {\textbf{Worker N} --- k3s agent\\IP privée uniquement};
+  \node[font=\Large] at (0,-3.2) {$\cdots$};
+  \node[noeud, fill=gray!10] (backend) at (-7.5,1.2) {\textbf{Backend}\\FastAPI};
 
-  \draw[arr] (maitre) -- node[right,font=\scriptsize]{EIP (ports 6443, 22)} (internet);
-  \draw[arr] (maitre) -- node[left,font=\scriptsize]{Subnet VPC} (worker1);
-  \draw[arr] (maitre) -- node[right,font=\scriptsize]{Subnet VPC} (workerN);
-  \draw[darr] (worker1) to[bend left=20]
-    node[left,font=\tiny]{passerelle par défaut = IP privée maître} (maitre);
-  \draw[darr] (maitre) to[bend left=10]
-    node[right,font=\tiny]{MASQUERADE} (internet);
-  \draw[arr] (backend) -- node[above,font=\scriptsize]{SSH (clé RSA)} (maitre);
-  \draw[darr] (backend) to[bend right=20]
-    node[below,font=\tiny]{SSH via hôte de rebond} (worker1);
+  % Maître <-> Internet : accès entrant par l'EIP / trafic sortant des workers
+  \draw[arr]  ([xshift=-0.7cm]internet.south) -- node[lbl, left=2pt]{EIP\\(ports 6443, 22)}
+              ([xshift=-0.7cm]maitre.north);
+  \draw[darr] ([xshift=0.7cm]maitre.north) -- node[lbl, right=2pt]{NAT\\(iptables MASQUERADE)}
+              ([xshift=0.7cm]internet.south);
 
-  \node[font=\tiny, anchor=south, align=center] at (0,-0.6) {k3s server\\Flannel intégré};
-  \node[font=\tiny, anchor=north] at (-3.5,-4.2) {k3s agent};
-\end{tikzpicture}
+  % Réseau privé VPC
+  \draw[arr]  ([xshift=-0.6cm]maitre.south) -- node[lbl, sloped, above]{Subnet VPC}
+              ([xshift=0.4cm]worker1.north);
+  \draw[arr]  ([xshift=0.6cm]maitre.south) -- node[lbl, sloped, above]{Subnet VPC}
+              ([xshift=-0.4cm]workerN.north);
+  % Trafic Internet des workers via le maître (passerelle par défaut)
+  \draw[darr] ([xshift=1.2cm]worker1.north) -- ([xshift=-0.1cm]maitre.south);
+  \draw[darr] ([xshift=-1.2cm]workerN.north) -- ([xshift=0.1cm]maitre.south);
+  \node[lbl, text=red!70!black] at (0,-1.1) {passerelle par défaut\\= IP privée du maître};
+
+  % Accès SSH du backend
+  \draw[arr]  (backend) -- node[lbl, above]{SSH (clé RSA)} (maitre);
+  \draw[sarr] (backend.south) |- node[lbl, pos=0.25, left]{SSH via le maître\\(hôte de rebond)} (worker1.west);
+
+  % Légende
+  \begin{scope}[shift={(-8.6,-5.4)}, font=\scriptsize]
+    \draw[arr]  (0,0) -- (0.9,0);  \node[anchor=west] at (1,0) {connexion directe};
+    \draw[darr] (4,0) -- (4.9,0);  \node[anchor=west] at (5,0) {trafic Internet des workers (NAT)};
+    \draw[sarr] (10.6,0) -- (11.5,0); \node[anchor=west] at (11.6,0) {SSH par rebond};
+  \end{scope}
+\end{tikzpicture}}
 \caption{Architecture réseau du cluster k3s sur HCS}
 \label{fig:k8s_arch}
 \end{figure}
@@ -540,14 +616,12 @@ OS, la taille du disque et le mot de passe administrateur (avec confirmation). A
 paiement via Stripe, la progression du provisionnement est diffusée vers le frontend
 via un endpoint SSE dédié (\texttt{GET /api/clusters/progress/:session\_id}).
 
-\screenshotplaceholder{Assistant de provisionnement du cluster k3s --- configuration des nœuds maître et workers}
+\screenshot{build-cluster-config.png}{Assistant de provisionnement du cluster k3s --- configuration des nœuds maître et workers}{fig:build_cluster_config}
 
-\screenshotplaceholder{Flux de progression SSE du cluster k3s --- les étapes sont complètes}
+\screenshot{build-cluster-node-specs.png}{Assistant de provisionnement du cluster k3s --- spécifications des nœuds (flavor, image OS, disque)}{fig:build_cluster_node_specs}
 
 Une fois le cluster en statut \texttt{running}, le tableau de bord l'affiche aux côtés
-des VM ordinaires avec un bouton « Télécharger le kubeconfig ».
-
-\screenshotplaceholder{Tableau de bord affichant un cluster k3s en cours d'exécution avec l'IP du maître et le nombre de workers}
+des VM ordinaires avec un bouton \og{} Télécharger le kubeconfig \fg{}.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \subsection{Terminal SSH pour Clusters}
@@ -563,28 +637,35 @@ direct ; la connexion aux workers transite par le maître comme hôte de rebond
 (\texttt{transport.open\_channel("direct-tcpip",...)} Paramiko), en utilisant la
 clé RSA privée stockée en base de données lors du provisionnement.
 
-\screenshotplaceholder{Terminal SSH dans le navigateur --- session interactive sur le nœud maître d'un cluster k3s}
+\screenshot{cluster-ssh-terminal.png}{Terminal SSH dans le navigateur --- session interactive sur le nœud maître d'un cluster k3s}{fig:cluster_ssh_terminal}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\subsection{Contrôleur d'Autoguérison (Self-Healing)}
+\subsection{Intégration du Contrôleur d'Autoguérison (Self-Healing)}
 % ─────────────────────────────────────────────────────────────────────────────
 
-La plateforme propose en option payante (\$15/mois) un contrôleur d'autoguérison
-basé sur un modèle hub-spoke. Lorsque l'utilisateur active cette option dans
-l'assistant de cluster, un processus d'enregistrement est déclenché à la fin du
-provisionnement.
+Le contrôleur d'autoguérison n'a pas été développé dans le cadre de ce stage : il a
+été conçu et réalisé par un collègue de l'équipe, et était déjà déployé lorsque nous
+l'avons intégré à VM Marketplace. Notre contribution a consisté à le rendre
+accessible depuis la plateforme sous la forme d'une option payante (\$15/mois) de
+l'assistant de cluster, puis à automatiser l'enregistrement des nouveaux clusters
+auprès de ce contrôleur à la fin du provisionnement.
 
-\paragraph{Architecture hub-spoke.}
+\paragraph{Architecture hub-spoke (existante).}
 \begin{itemize}
   \item \textbf{Hub :} un contrôleur centralisé déjà déployé en production
         surveille en permanence les clusters qui lui sont enregistrés.
   \item \textbf{Spoke :} le cluster k3s nouvellement provisionné est enregistré
         auprès du hub via la fonction \texttt{register\_spoke\_with\_hub()} du
-        service \texttt{backend/app/services/self\_healing\_service.py}.
+        service d'intégration \texttt{self\_healing\_service.py}
+        (répertoire \texttt{backend/app/services/}).
 \end{itemize}
 
-\paragraph{Processus d'enregistrement.}
-Après l'initialisation réussie de k3s, le service d'autoguérison :
+\paragraph{Travail d'intégration réalisé.}
+L'intégration a porté sur l'ajout de l'option dans l'assistant de cluster et dans le
+calcul du prix, l'ajout des champs \texttt{enable\_self\_healing},
+\texttt{self\_healing\_status} et \texttt{self\_healing\_error} au modèle
+\texttt{Cluster}, ainsi que sur l'enregistrement automatique du cluster. Après
+l'initialisation réussie de k3s, le service d'intégration :
 \begin{enumerate}
   \item Applique le manifest RBAC \texttt{spoke-rbac.yaml} sur le cluster cible
         (création d'un \texttt{ClusterRole} et d'un \texttt{ClusterRoleBinding}
@@ -599,70 +680,17 @@ Le statut d'enregistrement est visible dans le tableau de bord et dans l'assista
 cluster. En cas d'erreur d'enregistrement, le message est exposé dans le champ
 \texttt{self\_healing\_error} et affiché à l'utilisateur.
 
-\screenshotplaceholder{Option autoguérison dans l'assistant de cluster --- carte d'activation avec badge \textit{Recommandé} et récapitulatif de prix}
-
-% ─────────────────────────────────────────────────────────────────────────────
-\subsection{Synchronisation et Import depuis le Cloud}
-% ─────────────────────────────────────────────────────────────────────────────
-
-Deux problèmes de cohérence entre la base de données et l'état Terraform réel ont
-été identifiés lors de la validation :
-
-\begin{itemize}
-  \item Des VM ou clusters supprimés directement depuis la console HCS (hors
-        plateforme) continuent d'apparaître dans le tableau de bord.
-  \item Des clusters provisionnés manuellement via Terraform restent invisibles dans
-        la plateforme tant qu'ils n'ont pas de fiche en base de données.
-\end{itemize}
-
-Un module de synchronisation (\texttt{backend/app/api/sync.py}) a été développé
-pour résoudre ces deux cas.
-
-\paragraph{Synchronisation (suppression des enregistrements obsolètes).}
-L'endpoint \texttt{POST /api/sync} parcourt tous les enregistrements VM et Cluster
-de l'utilisateur en base de données. Pour chaque enregistrement, la fonction
-\texttt{\_terraform\_still\_exists()} vérifie l'existence et la cohérence du fichier
-\texttt{terraform.tfstate} dans le répertoire d'état correspondant :
-
-\begin{lstlisting}[language=python,
-  caption={Détection d'une ressource cloud supprimée via l'état Terraform},
-  label={lst:sync_check}]
-def _terraform_still_exists(state_dir: Path) -> bool:
-    tfstate = state_dir / "terraform.tfstate"
-    if not tfstate.exists():
-        return False
-    resources = json.loads(tfstate.read_text())["resources"]
-    live = sum(len(r.get("instances", [])) for r in resources)
-    return live > 0
-\end{lstlisting}
-
-Si aucune instance vivante n'est trouvée, l'enregistrement est supprimé de la
-base de données.
-
-\paragraph{Import (découverte de ressources non enregistrées).}
-L'endpoint \texttt{POST /api/sync/import} parcourt les répertoires
-\texttt{terraform\_states/} (VM) et \texttt{terraform\_cluster\_states/} (clusters).
-Pour chaque répertoire dont l'état Terraform est actif mais qui n'a pas
-d'enregistrement en base de données, un enregistrement de substitution est créé
-en lisant les variables \texttt{terraform.auto.tfvars.json} et les outputs du
-fichier \texttt{terraform.tfstate}.
-
-Ces deux fonctionnalités sont accessibles depuis le tableau de bord via les boutons
-\textbf{Sync} et \textbf{Importer depuis le cloud}.
-
-\screenshotplaceholder{Tableau de bord --- boutons Sync et Import avec notifications de résultat}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
 % ─────────────────────────────────────────────────────────────────────────────
 
-Trois sprints itératifs ont livré une plateforme cloud en libre-service complète :
+Trois sprints de développement ont livré une plateforme cloud en libre-service complète :
 le Sprint 1 a établi le cœur du provisionnement de VM avec paiement et suivi SSE ;
 le Sprint 2 a ajouté la recommandation IA, l'accès SSH et la supervision Netdata ;
 le Sprint 3 a résolu le provisionnement de clusters k3s dans les contraintes de quota
-EIP de l'environnement partagé MESRS, y ajoutant le terminal SSH pour clusters, un
-contrôleur d'autoguérison hub-spoke et des outils de réconciliation de l'état cloud.
+EIP de l'environnement partagé MESRS, y ajoutant le terminal SSH pour clusters et
+l'intégration, en option, du contrôleur d'autoguérison hub-spoke.
 Le schéma maître-comme-passerelle-NAT avec \texttt{source\_dest\_check=false} au
 niveau Terraform, et le choix de k3s pour sa simplicité d'installation dans un réseau
-contraint, constituent les décisions architecturales clés du sprint. Le chapitre
-suivant valide la plateforme au regard de ses objectifs initiaux.
+contraint, constituent les décisions architecturales clés du sprint.
